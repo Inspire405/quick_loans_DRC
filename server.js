@@ -43,23 +43,16 @@ function calculateLoan(principal, term) {
   let remaining = principal;
   let rawInterest = 0;
 
-  for (let month = 0; month < term; month += 1) {
+  for (let i = 0; i < term; i++) {
     rawInterest += remaining * MONTHLY_RATE;
     remaining -= principalPart;
   }
 
   const interest = Number(rawInterest.toFixed(2));
-  const total = Number((principal + interest).toFixed(2));
 
   return {
     interest,
-    total,
-    firstMonthly: Number(
-      (principalPart + principal * MONTHLY_RATE).toFixed(2)
-    ),
-    lastMonthly: Number(
-      (principalPart + principalPart * MONTHLY_RATE).toFixed(2)
-    ),
+    total: Number((principal + interest).toFixed(2)),
   };
 }
 
@@ -72,80 +65,17 @@ function normalizeDrcPhone(value) {
   return "";
 }
 
-function normalizeReference(value) {
-  const reference = String(value || "").trim();
-
-  if (reference.length > 60) return null;
-
-  // Allow ordinary letters, numbers, spaces and common reference separators.
-  if (!/^[a-zA-Z0-9 _./-]*$/.test(reference)) return null;
-
-  return reference;
+function fourDigits(value) {
+  return /^\d{4}$/.test(String(value || ""));
 }
 
-function validateApplication(body) {
-  const fullName = String(body.fullName || "").trim();
-  const city = String(body.city || "").trim();
-  const occupation = String(body.occupation || "").trim();
-  const phone = normalizeDrcPhone(body.phone);
-  const loanType = String(body.loanType || "");
-  const currency = String(body.currency || "");
-  const amount = Number(body.amount);
-  const months = Number(body.months);
+function referenceDigits(value) {
+  return /^\d{4}$/.test(String(value || ""));
+}
 
-  const referenceFile = normalizeReference(body.referenceFile);
-  const fileReference = normalizeReference(body.fileReference);
-
-  if (fullName.length < 2 || fullName.length > 120) {
-    return { error: "Enter a valid full name." };
-  }
-
-  if (city.length < 2 || city.length > 100) {
-    return { error: "Enter a valid city." };
-  }
-
-  if (occupation.length < 2 || occupation.length > 100) {
-    return { error: "Enter a valid occupation." };
-  }
-
-  if (!phone) {
-    return { error: "Enter a valid DRC phone number." };
-  }
-
-  if (!ALLOWED_TYPES.includes(loanType)) {
-    return { error: "Invalid loan type." };
-  }
-
-  if (!ALLOWED_CURRENCIES.includes(currency)) {
-    return { error: "Invalid currency." };
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
-    return { error: "Enter a valid loan amount." };
-  }
-
-  if (!ALLOWED_TERMS.includes(months)) {
-    return { error: "Choose a valid repayment period." };
-  }
-
-  if (referenceFile === null || fileReference === null) {
-    return { error: "Reference fields must be 60 characters or fewer and use ordinary reference characters." };
-  }
-
-  return {
-    data: {
-      fullName,
-      city,
-      occupation,
-      phone,
-      loanType,
-      currency,
-      amount,
-      months,
-      referenceFile,
-      fileReference,
-    },
-  };
+function validText(value, min = 2, max = 120) {
+  const text = String(value || "").trim();
+  return text.length >= min && text.length <= max ? text : null;
 }
 
 async function initializeDatabase() {
@@ -172,14 +102,31 @@ async function initializeDatabase() {
     );
   `);
 
-  // Safely add the new fields to an existing table.
   await pool.query(`
     ALTER TABLE qld_applications
       ADD COLUMN IF NOT EXISTS reference_file VARCHAR(60),
       ADD COLUMN IF NOT EXISTS file_reference VARCHAR(60);
   `);
 
-  console.log("PostgreSQL connected; application table ready.");
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS qld_application_flows (
+      id VARCHAR(40) PRIMARY KEY,
+      current_stage INTEGER NOT NULL DEFAULT 2,
+      stage_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      data JSONB NOT NULL DEFAULT '{}'::jsonb,
+      rejection_reason TEXT,
+      application_reference VARCHAR(30),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS qld_flows_updated_idx
+    ON qld_application_flows(updated_at);
+  `);
+
+  console.log("PostgreSQL connected; application tables ready.");
 }
 
 async function telegramRequest(method, payload) {
@@ -207,86 +154,68 @@ async function telegramRequest(method, payload) {
   return result.result;
 }
 
-async function sendApplicationToTelegram(application) {
+async function sendStageApproval(flow, stage, details) {
   if (!TELEGRAM_CHAT_ID) {
     throw new Error("TELEGRAM_CHAT_ID is missing.");
   }
 
   const message = [
-    "NEW QUICK LOANS DRC APPLICATION",
+    "QUICK LOANS DRC — STAGE APPROVAL",
     "",
-    `Application reference: ${application.reference}`,
-    `Applicant: ${application.full_name}`,
-    `Phone: ${application.phone}`,
-    `City: ${application.city}`,
-    `Occupation: ${application.occupation}`,
+    `Application session: ${flow.id}`,
+    `Stage: ${stage}`,
     "",
-    `Reference File: ${application.reference_file || "Not provided"}`,
-    `File Reference: ${application.file_reference || "Not provided"}`,
+    details,
     "",
-    `Loan type: ${application.loan_type}`,
-    `Amount: ${application.amount} ${application.currency}`,
-    `Repayment: ${application.months} months`,
-    `Monthly rate: 4.5% reducing balance`,
-    `Interest: ${application.interest} ${application.currency}`,
-    `Total repayment: ${application.total} ${application.currency}`,
-    "",
-    "Choose an action below.",
+    "Choose ACCEPT or REJECT to decide whether the applicant may continue.",
   ].join("\n");
 
   return telegramRequest("sendMessage", {
     chat_id: TELEGRAM_CHAT_ID,
     text: message,
     reply_markup: {
-      inline_keyboard: [
-        [
-          {
-            text: "Accept",
-            callback_data: `approve:${application.reference}`,
-          },
-          {
-            text: "Reject",
-            callback_data: `reject:${application.reference}`,
-          },
-        ],
-      ],
+      inline_keyboard: [[
+        {
+          text: "ACCEPT",
+          callback_data: `flow:accept:${flow.id}:${stage}`,
+        },
+        {
+          text: "REJECT",
+          callback_data: `flow:reject:${flow.id}:${stage}`,
+        },
+      ]],
     },
   });
 }
 
-async function registerTelegramWebhook() {
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
-    console.warn(
-      "Telegram notifications disabled: configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID."
-    );
-    return;
-  }
+async function getFlow(id) {
+  const result = await pool.query(
+    `SELECT id, current_stage, stage_status, data,
+            rejection_reason, application_reference
+     FROM qld_application_flows
+     WHERE id = $1`,
+    [id]
+  );
 
-  if (!APP_BASE_URL) {
-    console.warn(
-      "Telegram webhook not registered: APP_BASE_URL or RENDER_EXTERNAL_URL is missing."
-    );
-    return;
-  }
+  return result.rows[0] || null;
+}
 
-  const payload = {
-    url: `${APP_BASE_URL}/api/telegram/webhook`,
-    allowed_updates: ["callback_query"],
+function publicFlow(flow) {
+  return {
+    ok: true,
+    id: flow.id,
+    currentStage: flow.current_stage,
+    stageStatus: flow.stage_status,
+    rejectionReason: flow.rejection_reason,
+    applicationReference: flow.application_reference,
   };
-
-  if (TELEGRAM_WEBHOOK_SECRET) {
-    payload.secret_token = TELEGRAM_WEBHOOK_SECRET;
-  }
-
-  const result = await telegramRequest("setWebhook", payload);
-  console.log("Telegram webhook registered:", result);
 }
 
 app.get("/health", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     res.json({ ok: true, database: "connected" });
-  } catch (_error) {
+  } catch {
     res.status(503).json({
       ok: false,
       database: "disconnected",
@@ -294,85 +223,271 @@ app.get("/health", async (_req, res) => {
   }
 });
 
-// Submit an ordinary loan application.
-app.post("/api/applications", async (req, res) => {
+/*
+  STAGE 2
+  Save loan calculation, phone and Reference File 1.
+  Telegram approval is required before Stage 3.
+*/
+app.post("/api/flow/start", async (req, res) => {
   try {
-    const validated = validateApplication(req.body || {});
+    const body = req.body || {};
+    const phone = normalizeDrcPhone(body.phone);
+    const amount = Number(body.amount);
+    const months = Number(body.months);
+    const loanType = String(body.loanType || "");
+    const currency = String(body.currency || "");
+    const referenceFile = String(body.referenceFile || "");
 
-    if (validated.error) {
-      return res.status(400).json({ error: validated.error });
+    if (!phone) {
+      return res.status(400).json({ error: "Enter a valid DRC phone number." });
     }
 
-    const data = validated.data;
-    const calculation = calculateLoan(data.amount, data.months);
+    if (!referenceDigits(referenceFile)) {
+      return res.status(400).json({ error: "Reference File must contain four digits." });
+    }
 
-    const reference =
-      `QLD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    if (!ALLOWED_TYPES.includes(loanType)) {
+      return res.status(400).json({ error: "Invalid loan type." });
+    }
 
-    const result = await pool.query(
-      `INSERT INTO qld_applications
-       (reference, full_name, city, occupation, phone,
-        loan_type, currency, amount, months, monthly_rate,
-        interest, total, reference_file, file_reference, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'pending')
-       RETURNING reference, full_name, city, occupation, phone,
-                 loan_type, currency, amount, months,
-                 interest, total, reference_file, file_reference,
-                 status, created_at`,
-      [
-        reference,
-        data.fullName,
-        data.city,
-        data.occupation,
-        data.phone,
-        data.loanType,
-        data.currency,
-        data.amount,
-        data.months,
-        MONTHLY_RATE,
-        calculation.interest,
-        calculation.total,
-        data.referenceFile,
-        data.fileReference,
-      ]
+    if (!ALLOWED_CURRENCIES.includes(currency)) {
+      return res.status(400).json({ error: "Invalid currency." });
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+      return res.status(400).json({ error: "Invalid loan amount." });
+    }
+
+    if (!ALLOWED_TERMS.includes(months)) {
+      return res.status(400).json({ error: "Invalid repayment period." });
+    }
+
+    const calculation = calculateLoan(amount, months);
+    const id = crypto.randomBytes(16).toString("hex");
+
+    const data = {
+      phone,
+      referenceFile,
+      loanType,
+      currency,
+      amount,
+      months,
+      interest: calculation.interest,
+      total: calculation.total,
+    };
+
+    await pool.query(
+      `INSERT INTO qld_application_flows
+       (id, current_stage, stage_status, data)
+       VALUES ($1, 2, 'pending', $2::jsonb)`,
+      [id, JSON.stringify(data)]
     );
 
-    const application = result.rows[0];
-    let telegramNotified = false;
+    const flow = await getFlow(id);
 
     try {
-      await sendApplicationToTelegram(application);
-      telegramNotified = true;
-    } catch (telegramError) {
-      console.error("Telegram notification error:", telegramError.message);
+      await sendStageApproval(
+        flow,
+        2,
+        [
+          `Phone: ${phone}`,
+          `Reference File 1: ${referenceFile}`,
+          `Loan: ${amount} ${currency}`,
+          `Type: ${loanType}`,
+          `Period: ${months} months`,
+          `Estimated interest: ${calculation.interest} ${currency}`,
+          `Estimated total: ${calculation.total} ${currency}`,
+        ].join("\n")
+      );
+    } catch (error) {
+      console.error("Stage 2 Telegram error:", error.message);
+      await pool.query(
+        `UPDATE qld_application_flows
+         SET stage_status = 'notification_failed'
+         WHERE id = $1`,
+        [id]
+      );
+
+      return res.status(503).json({
+        error: "Administrator notification failed. Please try again later.",
+      });
     }
 
-    return res.status(201).json({
-      ok: true,
-      reference: application.reference,
-      status: application.status,
-      interest: Number(application.interest),
-      total: Number(application.total),
-      telegramNotified,
-      message: telegramNotified
-        ? "Application submitted successfully."
-        : "Application saved, but administrator notification failed.",
+    res.status(201).json({
+      ...publicFlow(flow),
+      message: "Stage 2 submitted for administrator approval.",
     });
   } catch (error) {
-    console.error("Application submission error:", error.message);
-    return res.status(500).json({
-      error: "Could not submit your application.",
-    });
+    console.error("Stage 2 error:", error.message);
+    res.status(500).json({ error: "Could not start application." });
   }
 });
 
-// Telegram sends button clicks to this endpoint.
+/*
+  STAGES 3, 4 AND 5
+  Only the currently approved stage can be advanced.
+*/
+app.post("/api/flow/:id/advance", async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    const flow = await getFlow(id);
+
+    if (!flow) {
+      return res.status(404).json({ error: "Application session not found." });
+    }
+
+    if (flow.stage_status !== "accepted") {
+      return res.status(403).json({
+        error: "Wait for administrator ACCEPT before continuing.",
+      });
+    }
+
+    const nextStage = flow.current_stage + 1;
+    const body = req.body || {};
+    const data = { ...flow.data };
+
+    if (nextStage === 3) {
+      const applicationCode = String(body.applicationCode || "");
+
+      if (!fourDigits(applicationCode)) {
+        return res.status(400).json({
+          error: "Application reference code must contain four digits.",
+        });
+      }
+
+      data.applicationCode = applicationCode;
+    } else if (nextStage === 4) {
+      const confirmation = String(body.applicationCodeConfirmation || "");
+
+      if (!fourDigits(confirmation) || confirmation !== data.applicationCode) {
+        return res.status(400).json({
+          error: "The application reference codes do not match.",
+        });
+      }
+
+      data.applicationCodeConfirmed = true;
+    } else if (nextStage === 5) {
+      const fullName = validText(body.fullName, 2, 120);
+      const city = validText(body.city, 2, 100);
+      const occupation = validText(body.occupation, 2, 100);
+      const fileReference = String(body.fileReference || "");
+
+      if (!fullName || !city || !occupation) {
+        return res.status(400).json({
+          error: "Enter a valid name, city and occupation.",
+        });
+      }
+
+      if (!referenceDigits(fileReference)) {
+        return res.status(400).json({
+          error: "File Reference 2 must contain four digits.",
+        });
+      }
+
+      data.fullName = fullName;
+      data.city = city;
+      data.occupation = occupation;
+      data.fileReference = fileReference;
+    } else {
+      return res.status(400).json({ error: "No further stage is available." });
+    }
+
+    await pool.query(
+      `UPDATE qld_application_flows
+       SET current_stage = $2,
+           stage_status = 'pending',
+           data = $3::jsonb,
+           rejection_reason = NULL,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [id, nextStage, JSON.stringify(data)]
+    );
+
+    const updatedFlow = await getFlow(id);
+
+    let details = "";
+
+    if (nextStage === 3) {
+      details = [
+        `Phone: ${data.phone}`,
+        "Applicant entered an application-only reference code.",
+        "This is not an SMS OTP or mobile-money PIN.",
+      ].join("\n");
+    } else if (nextStage === 4) {
+      details = [
+        `Phone: ${data.phone}`,
+        "Applicant confirmed their application-only reference code.",
+      ].join("\n");
+    } else if (nextStage === 5) {
+      details = [
+        `Applicant: ${data.fullName}`,
+        `Phone: ${data.phone}`,
+        `City: ${data.city}`,
+        `Occupation: ${data.occupation}`,
+        `Reference File 1: ${data.referenceFile}`,
+        `File Reference 2: ${data.fileReference}`,
+        `Loan: ${data.amount} ${data.currency}`,
+        `Repayment: ${data.months} months`,
+        `Interest: ${data.interest} ${data.currency}`,
+        `Total: ${data.total} ${data.currency}`,
+      ].join("\n");
+    }
+
+    try {
+      await sendStageApproval(updatedFlow, nextStage, details);
+    } catch (error) {
+      console.error(`Stage ${nextStage} Telegram error:`, error.message);
+
+      await pool.query(
+        `UPDATE qld_application_flows
+         SET stage_status = 'notification_failed'
+         WHERE id = $1`,
+        [id]
+      );
+
+      return res.status(503).json({
+        error: "Administrator notification failed. Please try again later.",
+      });
+    }
+
+    res.json({
+      ...publicFlow(updatedFlow),
+      message: `Stage ${nextStage} submitted for approval.`,
+    });
+  } catch (error) {
+    console.error("Stage advance error:", error.message);
+    res.status(500).json({ error: "Could not submit this stage." });
+  }
+});
+
+/*
+  Read current approval status.
+*/
+app.get("/api/flow/:id", async (req, res) => {
+  try {
+    const flow = await getFlow(String(req.params.id || ""));
+
+    if (!flow) {
+      return res.status(404).json({ error: "Application session not found." });
+    }
+
+    res.json(publicFlow(flow));
+  } catch (error) {
+    console.error("Flow status error:", error.message);
+    res.status(500).json({ error: "Could not check application status." });
+  }
+});
+
+/*
+  Telegram ACCEPT / REJECT.
+  Only the configured Telegram chat can make decisions.
+*/
 app.post("/api/telegram/webhook", async (req, res) => {
   if (TELEGRAM_WEBHOOK_SECRET) {
-    const suppliedSecret =
+    const supplied =
       req.get("X-Telegram-Bot-Api-Secret-Token") || "";
 
-    if (suppliedSecret !== TELEGRAM_WEBHOOK_SECRET) {
+    if (supplied !== TELEGRAM_WEBHOOK_SECRET) {
       return res.sendStatus(401);
     }
   }
@@ -384,13 +499,11 @@ app.post("/api/telegram/webhook", async (req, res) => {
 
   try {
     const parts = callback.data.split(":");
-    const action = parts[0];
-    const reference = parts[1];
 
     if (
-      !["approve", "reject"].includes(action) ||
-      !reference ||
-      parts.length !== 2
+      parts.length !== 4 ||
+      parts[0] !== "flow" ||
+      !["accept", "reject"].includes(parts[1])
     ) {
       await telegramRequest("answerCallbackQuery", {
         callback_query_id: callback.id,
@@ -400,6 +513,9 @@ app.post("/api/telegram/webhook", async (req, res) => {
       return;
     }
 
+    const action = parts[1];
+    const id = parts[2];
+    const stage = Number(parts[3]);
     const clickingChatId = String(callback.message?.chat?.id || "");
 
     if (!TELEGRAM_CHAT_ID || clickingChatId !== TELEGRAM_CHAT_ID) {
@@ -411,55 +527,127 @@ app.post("/api/telegram/webhook", async (req, res) => {
       return;
     }
 
-    const newStatus = action === "approve" ? "accepted" : "rejected";
+    const flow = await getFlow(id);
 
-    const updated = await pool.query(
-      `UPDATE qld_applications
-       SET status = $1, decided_at = NOW()
-       WHERE reference = $2 AND status = 'pending'
-       RETURNING reference, status`,
-      [newStatus, reference]
-    );
-
-    if (updated.rowCount === 0) {
-      const existing = await pool.query(
-        "SELECT status FROM qld_applications WHERE reference = $1",
-        [reference]
-      );
-
-      const message = existing.rowCount
-        ? `This application is already ${existing.rows[0].status}.`
-        : "Application not found.";
-
+    if (
+      !flow ||
+      flow.current_stage !== stage ||
+      flow.stage_status !== "pending"
+    ) {
       await telegramRequest("answerCallbackQuery", {
         callback_query_id: callback.id,
-        text: message,
+        text: "This stage has already been decided or is no longer available.",
         show_alert: true,
       });
       return;
     }
 
+    if (action === "reject") {
+      await pool.query(
+        `UPDATE qld_application_flows
+         SET stage_status = 'rejected',
+             rejection_reason = $2,
+             updated_at = NOW()
+         WHERE id = $1`,
+        [id, `Rejected at Stage ${stage}`]
+      );
+
+      await telegramRequest("answerCallbackQuery", {
+        callback_query_id: callback.id,
+        text: `Stage ${stage} rejected.`,
+      });
+
+      if (callback.message) {
+        await telegramRequest("editMessageText", {
+          chat_id: callback.message.chat.id,
+          message_id: callback.message.message_id,
+          text: `${callback.message.text || "Application"}\n\nSTATUS: STAGE ${stage} REJECTED`,
+        });
+      }
+
+      return;
+    }
+
+    // ACCEPT this stage.
+    if (stage < 5) {
+      await pool.query(
+        `UPDATE qld_application_flows
+         SET stage_status = 'accepted',
+             updated_at = NOW()
+         WHERE id = $1 AND current_stage = $2 AND stage_status = 'pending'`,
+        [id, stage]
+      );
+    } else {
+      // Stage 5 ACCEPT creates the final application record.
+      const data = flow.data;
+      const reference =
+        `QLD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+
+      await pool.query("BEGIN");
+
+      try {
+        await pool.query(
+          `INSERT INTO qld_applications
+           (reference, full_name, city, occupation, phone,
+            loan_type, currency, amount, months, monthly_rate,
+            interest, total, reference_file, file_reference, status)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'accepted')`,
+          [
+            reference,
+            data.fullName,
+            data.city,
+            data.occupation,
+            data.phone,
+            data.loanType,
+            data.currency,
+            data.amount,
+            data.months,
+            MONTHLY_RATE,
+            data.interest,
+            data.total,
+            data.referenceFile,
+            data.fileReference,
+          ]
+        );
+
+        await pool.query(
+          `UPDATE qld_application_flows
+           SET stage_status = 'accepted',
+               application_reference = $2,
+               updated_at = NOW()
+           WHERE id = $1`,
+          [id, reference]
+        );
+
+        await pool.query("COMMIT");
+      } catch (error) {
+        await pool.query("ROLLBACK");
+        throw error;
+      }
+    }
+
     await telegramRequest("answerCallbackQuery", {
       callback_query_id: callback.id,
-      text: newStatus === "accepted"
-        ? "Application accepted."
-        : "Application rejected.",
+      text: stage === 5
+        ? "Final application accepted."
+        : `Stage ${stage} accepted.`,
     });
 
     if (callback.message) {
-      const oldText =
-        callback.message.text || "Quick Loans DRC application";
+      const statusText = stage === 5
+        ? "APPLICATION COMPLETED AND ACCEPTED"
+        : `STAGE ${stage} ACCEPTED`;
 
       await telegramRequest("editMessageText", {
         chat_id: callback.message.chat.id,
         message_id: callback.message.message_id,
-        text: `${oldText}\n\nSTATUS: ${newStatus.toUpperCase()}`,
+        text: `${callback.message.text || "Application"}\n\nSTATUS: ${statusText}`,
       });
     }
 
-    console.log(`Application ${reference} marked ${newStatus}.`);
+    console.log(`Flow ${id}: Stage ${stage} accepted.`);
   } catch (error) {
-    console.error("Telegram callback processing error:", error.message);
+    console.error("Telegram approval error:", error.message);
 
     try {
       await telegramRequest("answerCallbackQuery", {
@@ -473,7 +661,9 @@ app.post("/api/telegram/webhook", async (req, res) => {
   }
 });
 
-// Public status lookup using the application reference.
+/*
+  Existing application status lookup.
+*/
 app.get("/api/applications/:reference", async (req, res) => {
   try {
     const reference = String(req.params.reference || "").trim();
@@ -486,9 +676,7 @@ app.get("/api/applications/:reference", async (req, res) => {
     );
 
     if (!result.rowCount) {
-      return res.status(404).json({
-        error: "Application not found.",
-      });
+      return res.status(404).json({ error: "Application not found." });
     }
 
     res.json({
@@ -496,12 +684,34 @@ app.get("/api/applications/:reference", async (req, res) => {
       application: result.rows[0],
     });
   } catch (error) {
-    console.error("Status lookup error:", error.message);
-    res.status(500).json({
-      error: "Could not check application status.",
-    });
+    console.error("Application status error:", error.message);
+    res.status(500).json({ error: "Could not check application status." });
   }
 });
+
+async function registerTelegramWebhook() {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.warn("Telegram is not configured.");
+    return;
+  }
+
+  if (!APP_BASE_URL) {
+    console.warn("APP_BASE_URL or RENDER_EXTERNAL_URL is missing.");
+    return;
+  }
+
+  const payload = {
+    url: `${APP_BASE_URL}/api/telegram/webhook`,
+    allowed_updates: ["callback_query"],
+  };
+
+  if (TELEGRAM_WEBHOOK_SECRET) {
+    payload.secret_token = TELEGRAM_WEBHOOK_SECRET;
+  }
+
+  await telegramRequest("setWebhook", payload);
+  console.log("Telegram webhook registered.");
+}
 
 async function startServer() {
   await initializeDatabase();
