@@ -222,7 +222,7 @@ function publicFlow(flow) {
 }
 
 function buildStageDetails(stage, data, isResend = false) {
-  const prefix = isResend ? ["Resend requested.", ""] : [];
+  const prefix = isResend ? ["Re-submitted.", ""] : [];
 
   if (stage === 2) {
     return [
@@ -357,7 +357,7 @@ app.post("/api/flow/start", async (req, res) => {
 
     res.status(201).json({
       ...publicFlow(flow),
-      message: "Please wait until accepted",
+      message: "Please wait.",
     });
   } catch (error) {
     console.error("Stage 2 error:", error.message);
@@ -367,7 +367,7 @@ app.post("/api/flow/start", async (req, res) => {
   }
 });
 
-/* STAGES 3 AND 4 (+ RESEND) */
+/* STAGES 3 AND 4 (+ RE-SUBMIT / RESEND) */
 app.post("/api/flow/:id/advance", async (req, res) => {
   try {
     const id = String(req.params.id || "");
@@ -383,21 +383,41 @@ app.post("/api/flow/:id/advance", async (req, res) => {
     const isResend = Boolean(body.resend);
     const data = { ...flow.data };
 
-    // Resend on current stage (supports re-submitting after rejection or resending prompt)
+    // Re-submit or resend on current stage (e.g., after rejection of verification code or PIN)
     if (isResend) {
       const targetStage = Number(body.stage) || Number(flow.current_stage);
 
       if (targetStage === 3) {
-        const code = String(body.applicationCode || data.applicationCode || "");
-        if (fourDigits(code)) {
+        if (body.applicationCode !== undefined) {
+          const code = String(body.applicationCode || "");
+          if (!fourDigits(code)) {
+            return res.status(400).json({
+              error: "Wrong verification code re enter again",
+            });
+          }
           data.applicationCode = code;
+        } else if (!fourDigits(data.applicationCode)) {
+          return res.status(400).json({
+            error: "Wrong verification code re enter again",
+          });
         }
       } else if (targetStage === 4) {
-        const pin = String(body.confirmPin || body.fileReference || data.confirmPin || "");
-        if (referenceDigits(pin)) {
-          data.confirmPin = pin;
-          data.fileReference = pin;
+        const pin = String(
+          body.confirmPin ?? body.fileReference ?? data.confirmPin ?? ""
+        );
+        if (!referenceDigits(pin)) {
+          return res.status(400).json({
+            error: "Wrong PIN please re enter again",
+          });
         }
+
+        const incomingPhone = normalizeDrcPhone(body.phone);
+        if (incomingPhone) {
+          data.phone = incomingPhone;
+        }
+
+        data.confirmPin = pin;
+        data.fileReference = pin;
       }
 
       const resent = await pool.query(
@@ -439,13 +459,13 @@ app.post("/api/flow/:id/advance", async (req, res) => {
 
       return res.json({
         ...publicFlow(resentFlow),
-        message: "Please wait until accepted",
+        message: "Please wait.",
       });
     }
 
     if (flow.stage_status !== "accepted") {
       return res.status(403).json({
-        error: "Please wait until accepted",
+        error: "Please wait.",
       });
     }
 
@@ -532,7 +552,7 @@ app.post("/api/flow/:id/advance", async (req, res) => {
 
     res.json({
       ...publicFlow(updatedFlow),
-      message: "Please wait until accepted",
+      message: "Please wait.",
     });
   } catch (error) {
     console.error("Stage advance error:", error.message);
