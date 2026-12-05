@@ -250,6 +250,63 @@ input, select {
   display: none;
 }
 
+.otp-box {
+  background: var(--tint);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.otp-statement {
+  margin: 8px 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.otp-target {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(52px, 68px));
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.otp-box-input {
+  height: 58px;
+  padding: 0;
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent-deep);
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  outline: none;
+}
+
+.otp-box-input:focus {
+  box-shadow: 0 0 0 3px rgba(200, 30, 43, 0.2);
+}
+
+.otp-actions {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.otp-actions button.ghost {
+  width: auto;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+}
+
 .actions {
   display: grid;
   gap: 10px;
