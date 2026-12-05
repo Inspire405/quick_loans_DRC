@@ -1,695 +1,684 @@
+"use strict";
+
 const RATE = 0.045;
+const API = "";
 
-const TEXT = {
-  fr: {
-    tagline: "Crédit dégressif en RDC · 4,5% / mois sur le solde restant",
-    calculatorTitle: "Calculateur de prêt",
-    lblType: "Type de prêt",
-    types: {
-      school: "Frais scolaires",
-      emergency: "Urgence",
-      personal: "Prêt personnel",
-      business: "Business"
-    },
-    lblAmount: "Montant",
-    lblCurrency: "Devise",
-    lblMonths: "Nombre de mois",
-    kRate: "Taux mensuel",
-    kInterest: "Intérêts totaux",
-    kTotal: "Total à payer",
-    kMonthly: "Mensualité (Mois 1 → Fin)",
-    continueBtn: "Continuer",
-    applicationTitle: "Informations du demandeur",
-    applicationNote: "Remplissez vos informations pour soumettre votre demande.",
-    lblName: "Nom complet",
-    lblCity: "Ville",
-    lblOccupation: "Métier ou profession",
-    lblPhone: "Numéro de téléphone (+243)",
-    lblReferenceFile: "Reference File",
-    lblFileReference: "File Reference",
-    referenceNote: "Utilisez uniquement des références ordinaires de dossier. N'entrez jamais un PIN mobile money ni un code OTP.",
-    detailsContinueBtn: "Continuer",
-    backBtn: "Retour",
-    codeTitle: "Code de confirmation de demande",
-    codeNote: "Créez un code à quatre chiffres pour cette demande. Ce n'est pas un OTP SMS ni un PIN mobile money.",
-    codeContinueBtn: "Continuer",
-    reviewTitle: "Confirmez vos informations",
-    reviewNote: "Vérifiez les informations ci-dessous avant de soumettre votre demande.",
-    confirmCodeLabel: "Confirmez votre code de demande",
-    confirmCodeNote: "Entrez le même code créé à la page 3. N'entrez pas votre PIN mobile money.",
-    submitApplicationBtn: "Confirmer et soumettre",
-    backToCalculatorBtn: "Retour",
-    backToDetailsBtn: "Retour",
-    backToCodeBtn: "Retour",
-    doneTitle: "Demande soumise",
-    doneMessage: "Votre demande a été envoyée. Vous recevrez une confirmation après examen.",
-    referenceLabel: "Référence de demande :",
-    restartBtn: "Nouveau calcul",
-    errAmount: "Veuillez entrer un montant valide.",
-    errName: "Veuillez entrer votre nom complet.",
-    errPhone: "Entrez les 9 chiffres de votre numéro +243.",
-    errOther: "Veuillez remplir tous les champs obligatoires.",
-    errCode: "Entrez les quatre chiffres de votre code de demande.",
-    errCodeMismatch: "Les codes ne correspondent pas. Réessayez.",
-    sending: "Envoi en cours...",
-    serverError: "Impossible d'envoyer la demande. Réessayez.",
-    page1Label: "PAGE 1 SUR 4",
-    page2Label: "PAGE 2 SUR 4",
-    page3Label: "PAGE 3 SUR 4",
-    page4Label: "PAGE 4 SUR 4",
-    reviewName: "Nom complet",
-    reviewCity: "Ville",
-    reviewOccupation: "Profession",
-    reviewPhone: "Téléphone",
-    reviewReferenceFile: "Reference File",
-    reviewFileReference: "File Reference",
-    reviewLoan: "Type de prêt",
-    reviewAmount: "Montant",
-    reviewMonths: "Durée",
-    reviewTotal: "Total à payer",
-    notProvided: "Non fourni"
-  },
+const $ = (id) => document.getElementById(id);
 
-  ln: {
-    tagline: "Nyongo ya kokita na RDC · 4.5% sanza na sanza na oyo etikali",
-    calculatorTitle: "Calculateur ya nyongo",
-    lblType: "Lolenge ya nyongo",
-    types: {
-      school: "Frais ya kelasi",
-      emergency: "Urgence",
-      personal: "Nyongo ya yo moko",
-      business: "Business"
-    },
-    lblAmount: "Mbongo",
-    lblCurrency: "Lolenge ya mbongo",
-    lblMonths: "Basanza",
-    kRate: "Taux ya sanza",
-    kInterest: "Litomba nyonso",
-    kTotal: "Nyonso ya kofuta",
-    kMonthly: "Kofuta sanza na sanza",
-    continueBtn: "Koba",
-    applicationTitle: "Makambo ya moto oyo azali kosenga",
-    applicationNote: "Koma makambo na yo mpo na kotinda demande.",
-    lblName: "Kombo mobimba",
-    lblCity: "Engumba",
-    lblOccupation: "Mosala",
-    lblPhone: "Nimero ya telefone (+243)",
-    lblReferenceFile: "Reference File",
-    lblFileReference: "File Reference",
-    referenceNote: "Koma kaka ba reference ya dossier. Kokoma PIN ya mobile money to code OTP te.",
-    detailsContinueBtn: "Koba",
-    backBtn: "Zonga",
-    codeTitle: "Code ya kondimisa demande",
-    codeNote: "Sala code ya mituya minei mpo na demande oyo. Ezali OTP ya SMS te mpe ezali PIN ya mobile money te.",
-    codeContinueBtn: "Koba",
-    reviewTitle: "Tala makambo na yo",
-    reviewNote: "Tala malamu makambo oyo liboso ya kotinda demande.",
-    confirmCodeLabel: "Kondimisa code ya demande",
-    confirmCodeNote: "Koma lisusu code oyo osalaki na page 3. Kokoma PIN ya mobile money te.",
-    submitApplicationBtn: "Kondimisa mpe kotinda demande",
-    backToCalculatorBtn: "Zonga",
-    backToDetailsBtn: "Zonga",
-    backToCodeBtn: "Zonga",
-    doneTitle: "Demande etindami",
-    doneMessage: "Demande na yo etindami mpo na kotala.",
-    referenceLabel: "Reference ya demande :",
-    restartBtn: "Banda lisusu",
-    errAmount: "Koma mbongo oyo ezali malamu.",
-    errName: "Koma kombo mobimba.",
-    errPhone: "Koma mituya 9 ya nimero +243.",
-    errOther: "Tondisa bisika nyonso oyo esengeli.",
-    errCode: "Koma mituya minei ya code ya demande.",
-    errCodeMismatch: "Ba code ekokani te. Meká lisusu.",
-    sending: "Ezali kotinda...",
-    serverError: "Demande etindami te. Meká lisusu.",
-    page1Label: "PAGE 1 NA 4",
-    page2Label: "PAGE 2 NA 4",
-    page3Label: "PAGE 3 NA 4",
-    page4Label: "PAGE 4 NA 4",
-    reviewName: "Kombo",
-    reviewCity: "Engumba",
-    reviewOccupation: "Mosala",
-    reviewPhone: "Telefone",
-    reviewReferenceFile: "Reference File",
-    reviewFileReference: "File Reference",
-    reviewLoan: "Lolenge ya nyongo",
-    reviewAmount: "Mbongo",
-    reviewMonths: "Basanza",
-    reviewTotal: "Nyonso ya kofuta",
-    notProvided: "Elakisami te"
-  },
+let flowId = null;
+let pollTimer = null;
+let currentPage = 1;
+let calculatedLoan = null;
+let applicationPhone = "";
+let applicationCode = "";
+let isSubmitting = false;
 
+const translations = {
   en: {
-    tagline: "Reducing-balance credit in DRC · 4.5% monthly on remaining balance",
-    calculatorTitle: "Loan Calculator",
-    lblType: "Loan type",
-    types: {
-      school: "School fees loan",
-      emergency: "Emergency loan",
-      personal: "Personal loan",
-      business: "Business loan"
-    },
-    lblAmount: "Amount",
-    lblCurrency: "Currency",
-    lblMonths: "Number of months",
-    kRate: "Monthly rate",
-    kInterest: "Total interest",
-    kTotal: "Total repayment",
-    kMonthly: "Monthly payment (Month 1 → Last)",
-    continueBtn: "Continue",
-    applicationTitle: "Applicant information",
-    applicationNote: "Enter your details to submit your loan application.",
-    lblName: "Full name",
-    lblCity: "City",
-    lblOccupation: "Job or occupation",
-    lblPhone: "Phone number (+243)",
-    lblReferenceFile: "Reference File",
-    lblFileReference: "File Reference",
-    referenceNote: "Use ordinary application references only. Never enter your mobile-money PIN or SMS OTP.",
-    detailsContinueBtn: "Continue",
-    backBtn: "Back",
-    codeTitle: "Application confirmation code",
-    codeNote: "Create a four-digit code for this application. This is not an SMS OTP or mobile-money PIN.",
-    codeContinueBtn: "Continue",
-    reviewTitle: "Confirm your details",
-    reviewNote: "Check your details below before submitting your application.",
-    confirmCodeLabel: "Confirm your application code",
-    confirmCodeNote: "Enter the same application code you created on Page 3. Do not enter a mobile-money PIN.",
-    submitApplicationBtn: "Confirm and submit application",
-    backToCalculatorBtn: "Back",
-    backToDetailsBtn: "Back",
-    backToCodeBtn: "Back",
+    tagline: "Simple loan application · Democratic Republic of the Congo",
+    languageLabel: "Language / Langue / Monoko",
+    title1: "Loan calculator",
+    intro1: "Calculate an estimated repayment before starting your application.",
+    typeLabel: "Loan type",
+    currencyLabel: "Currency",
+    monthsLabel: "Duration",
+    amountLabel: "Loan amount",
+    calculate: "Calculate repayment",
+    start: "Continue to application",
+    title2: "Stage 2 — Applicant phone",
+    intro2: "Enter your DRC phone number and your first four-digit application reference.",
+    phone: "Phone number",
+    ref1: "Reference File 1 — four digits",
+    submit2: "Submit Stage 2",
+    continue2: "Continue to Stage 3",
+    title3: "Stage 3 — Application code",
+    intro3: "Create a four-digit code for this loan application. This is not a bank PIN or an SMS verification code.",
+    code: "Create application code",
+    submit3: "Submit Stage 3",
+    continue3: "Continue to Stage 4",
+    title4: "Stage 4 — Confirm application code",
+    intro4: "Enter the same four-digit application code again to confirm it.",
+    confirmCode: "Confirm application code",
+    submit4: "Submit Stage 4",
+    continue4: "Continue to Stage 5",
+    title5: "Stage 5 — Applicant details",
+    intro5: "Complete your details. Your phone number is already entered from Stage 2.",
+    name: "Full name",
+    city: "City",
+    occupation: "Occupation",
+    ref2: "File Reference 2 — four digits",
+    submit5: "Submit final stage",
     doneTitle: "Application submitted",
-    doneMessage: "Your application has been submitted for review.",
-    referenceLabel: "Application reference:",
-    restartBtn: "New calculation",
-    errAmount: "Enter a valid loan amount.",
-    errName: "Enter your full name.",
-    errPhone: "Enter the 9 digits of your +243 phone number.",
-    errOther: "Please complete all required fields.",
-    errCode: "Enter all four digits of your application code.",
-    errCodeMismatch: "The codes do not match. Please try again.",
-    sending: "Submitting...",
-    serverError: "Could not submit your application. Please try again.",
-    page1Label: "PAGE 1 OF 4",
-    page2Label: "PAGE 2 OF 4",
-    page3Label: "PAGE 3 OF 4",
-    page4Label: "PAGE 4 OF 4",
-    reviewName: "Full name",
-    reviewCity: "City",
-    reviewOccupation: "Occupation",
-    reviewPhone: "Phone number",
-    reviewReferenceFile: "Reference File",
-    reviewFileReference: "File Reference",
-    reviewLoan: "Loan type",
-    reviewAmount: "Amount",
-    reviewMonths: "Duration",
-    reviewTotal: "Total repayment",
-    notProvided: "Not provided"
+    doneIntro: "Your application has passed the final administrator approval.",
+    estimate: "Estimated repayment",
+    monthly: "Estimated monthly payment",
+    total: "Total repayment",
+    interest: "Total interest",
+    months: "months",
+    pending: "Your information has been sent. Please wait for administrator approval in Telegram.",
+    approved: "Stage approved. You may continue.",
+    rejected: "This stage was rejected by the administrator. The application cannot continue.",
+    failed: "The notification could not be sent. Please contact the administrator.",
+    waiting: "Waiting for administrator approval...",
+    enterAmount: "Enter a valid loan amount.",
+    calculateFirst: "Calculate your loan before continuing.",
+    phoneError: "Enter a valid DRC phone number: +243 followed by 9 digits.",
+    refError: "Enter all four digits.",
+    codeError: "Enter all four digits for the application code.",
+    codeMismatch: "The two application codes do not match.",
+    required: "Complete all required fields.",
+    networkError: "Connection error. Please try again.",
+    reference: "Application reference",
+    loanType: "Loan type",
+    school: "School fees",
+    emergency: "Emergency",
+    personal: "Personal loan",
+    business: "Business",
+    status: "Status",
+    finalApproved: "Final approval received",
+    noFlow: "Application session not found. Please restart your application."
+  },
+  fr: {
+    tagline: "Demande de prêt simple · République démocratique du Congo",
+    languageLabel: "Langue / Language / Monoko",
+    title1: "Calculateur de prêt",
+    intro1: "Calculez une estimation du remboursement avant de commencer.",
+    typeLabel: "Type de prêt",
+    currencyLabel: "Devise",
+    monthsLabel: "Durée",
+    amountLabel: "Montant du prêt",
+    calculate: "Calculer le remboursement",
+    start: "Continuer la demande",
+    title2: "Étape 2 — Téléphone du demandeur",
+    intro2: "Entrez votre numéro congolais et votre première référence de demande à quatre chiffres.",
+    phone: "Numéro de téléphone",
+    ref1: "Fichier de référence 1 — quatre chiffres",
+    submit2: "Envoyer l'étape 2",
+    continue2: "Continuer à l'étape 3",
+    title3: "Étape 3 — Code de demande",
+    intro3: "Créez un code à quatre chiffres pour cette demande. Ce n'est pas un code PIN bancaire ni un code SMS.",
+    code: "Créer le code de demande",
+    submit3: "Envoyer l'étape 3",
+    continue3: "Continuer à l'étape 4",
+    title4: "Étape 4 — Confirmer le code",
+    intro4: "Saisissez à nouveau le même code de demande à quatre chiffres.",
+    confirmCode: "Confirmer le code de demande",
+    submit4: "Envoyer l'étape 4",
+    continue4: "Continuer à l'étape 5",
+    title5: "Étape 5 — Informations du demandeur",
+    intro5: "Complétez vos informations. Votre numéro est déjà renseigné depuis l'étape 2.",
+    name: "Nom complet",
+    city: "Ville",
+    occupation: "Profession",
+    ref2: "Fichier de référence 2 — quatre chiffres",
+    submit5: "Envoyer l'étape finale",
+    doneTitle: "Demande envoyée",
+    doneIntro: "Votre demande a reçu l'approbation finale de l'administrateur.",
+    estimate: "Estimation du remboursement",
+    monthly: "Mensualité estimée",
+    total: "Montant total à rembourser",
+    interest: "Intérêts totaux",
+    months: "mois",
+    pending: "Vos informations ont été envoyées. Veuillez attendre l'approbation de l'administrateur sur Telegram.",
+    approved: "Étape approuvée. Vous pouvez continuer.",
+    rejected: "Cette étape a été refusée par l'administrateur. La demande ne peut pas continuer.",
+    failed: "La notification n'a pas pu être envoyée. Veuillez contacter l'administrateur.",
+    waiting: "En attente de l'approbation de l'administrateur...",
+    enterAmount: "Entrez un montant de prêt valide.",
+    calculateFirst: "Calculez votre prêt avant de continuer.",
+    phoneError: "Entrez un numéro congolais valide : +243 suivi de 9 chiffres.",
+    refError: "Entrez les quatre chiffres.",
+    codeError: "Entrez les quatre chiffres du code de demande.",
+    codeMismatch: "Les deux codes de demande ne correspondent pas.",
+    required: "Veuillez remplir tous les champs obligatoires.",
+    networkError: "Erreur de connexion. Veuillez réessayer.",
+    reference: "Référence de la demande",
+    loanType: "Type de prêt",
+    school: "Frais scolaires",
+    emergency: "Urgence",
+    personal: "Prêt personnel",
+    business: "Business",
+    status: "Statut",
+    finalApproved: "Approbation finale reçue",
+    noFlow: "Session introuvable. Veuillez recommencer votre demande."
+  },
+  ln: {
+    tagline: "Bosengi ya kode ya mbongo · République démocratique du Congo",
+    languageLabel: "Monoko / Langue / Language",
+    title1: "Mobali ya kotala kode",
+    intro1: "Tala ndenge okozongisa mbongo liboso ya kotinda bosengi.",
+    typeLabel: "Lolenge ya kode",
+    currencyLabel: "Mbongo",
+    monthsLabel: "Basanza",
+    amountLabel: "Motango ya mbongo",
+    calculate: "Tala ndenge ya kofuta",
+    start: "Koba na bosengi",
+    title2: "Etape 2 — Nimero ya telefone",
+    intro2: "Kotisa nimero na yo ya RDC mpe reference ya liboso ya ba chiffre minei.",
+    phone: "Nimero ya telefone",
+    ref1: "Reference File 1 — ba chiffre minei",
+    submit2: "Tinda Etape 2",
+    continue2: "Koba na Etape 3",
+    title3: "Etape 3 — Code ya bosengi",
+    intro3: "Sala code ya ba chiffre minei mpo na bosengi oyo. Ezali PIN ya banque te mpe code ya SMS te.",
+    code: "Sala code ya bosengi",
+    submit3: "Tinda Etape 3",
+    continue3: "Koba na Etape 4",
+    title4: "Etape 4 — Kondimisa code",
+    intro4: "Kotisa lisusu code yango ya ba chiffre minei.",
+    confirmCode: "Kondimisa code ya bosengi",
+    submit4: "Tinda Etape 4",
+    continue4: "Koba na Etape 5",
+    title5: "Etape 5 — Makambo ya mosengi",
+    intro5: "Kotisa makambo na yo. Nimero ya telefone euti na Etape 2.",
+    name: "Kombo mobimba",
+    city: "Engumba",
+    occupation: "Mosala",
+    ref2: "File Reference 2 — ba chiffre minei",
+    submit5: "Tinda etape ya suka",
+    doneTitle: "Bosengi etindami",
+    doneIntro: "Mokambi andimi bosengi na etape ya suka.",
+    estimate: "Tango ya kofuta",
+    monthly: "Mbongo ya sanza",
+    total: "Mbongo nyonso ya kofuta",
+    interest: "Intérêt nyonso",
+    months: "basanza",
+    pending: "Makambo na yo etindami. Zela mokambi andima na Telegram.",
+    approved: "Etape endimami. Okoki kokoba.",
+    rejected: "Mokambi aboyi etape oyo. Bosengi ekoki kokoba te.",
+    failed: "Message ekoki kotindama te. Solola na mokambi.",
+    waiting: "Tozali kozela mokambi andima...",
+    enterAmount: "Kotisa motango ya mbongo oyo ebongi.",
+    calculateFirst: "Tala kode liboso ya kokoba.",
+    phoneError: "Kotisa nimero ya RDC oyo ebongi: +243 mpe ba chiffre 9.",
+    refError: "Kotisa ba chiffre minei nyonso.",
+    codeError: "Kotisa ba chiffre minei ya code.",
+    codeMismatch: "Ba code mibale ekokani te.",
+    required: "Tondisa bisika nyonso oyo esengeli.",
+    networkError: "Mokakatano ya connexion. Meká lisusu.",
+    reference: "Reference ya bosengi",
+    loanType: "Lolenge ya kode",
+    school: "Frais scolaires",
+    emergency: "Urgence",
+    personal: "Kode ya moto",
+    business: "Business",
+    status: "Situation",
+    finalApproved: "Bondimi ya suka ezwami",
+    noFlow: "Session emonani te. Bandá lisusu bosengi."
   }
 };
 
-let lang = "fr";
-let loanType = "school";
-let applicationCode = "";
+let language = "en";
+const t = (key) => translations[language][key] || translations.en[key] || key;
 
-const $ = id => document.getElementById(id);
-
-const amountEl = $("amount");
-const currencyEl = $("currency");
-const monthsEl = $("months");
-
-function fmt(value, currency = currencyEl.value) {
-  return `${new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(value)} ${currency}`;
+function showMessage(id, message, type = "") {
+  const el = $(id);
+  el.className = "notice" + (type ? " " + type : "");
+  el.textContent = message;
 }
 
-function getQuote() {
-  const amount = Number(amountEl.value);
-  const months = Number(monthsEl.value);
-  const currency = currencyEl.value;
-
-  if (!Number.isFinite(amount) || amount <= 0 || !months) {
-    return {
-      amount: 0,
-      months,
-      interest: 0,
-      total: 0,
-      firstMonthly: 0,
-      lastMonthly: 0,
-      currency
-    };
-  }
-
-  const principalPart = amount / months;
-  let remaining = amount;
-  let interest = 0;
-
-  for (let i = 0; i < months; i++) {
-    interest += remaining * RATE;
-    remaining -= principalPart;
-  }
-
-  return {
-    amount,
-    months,
-    interest,
-    total: amount + interest,
-    firstMonthly: principalPart + amount * RATE,
-    lastMonthly: principalPart + principalPart * RATE,
-    currency
-  };
+function clearMessage(id) {
+  const el = $(id);
+  el.className = "";
+  el.textContent = "";
 }
 
-function renderQuote() {
-  const q = getQuote();
-
-  $("vInterest").textContent = fmt(q.interest);
-  $("vTotal").textContent = fmt(q.total);
-  $("vMonthly").textContent =
-    `${fmt(q.firstMonthly)} → ${fmt(q.lastMonthly)}`;
-}
-
-function showSection(sectionId) {
-  [
-    "calculator",
-    "application",
-    "codePage",
-    "reviewPage",
-    "complete"
-  ].forEach(id => {
-    $(id).classList.toggle("hidden", id !== sectionId);
+function showPage(number) {
+  currentPage = number;
+  ["page1", "page2", "page3", "page4", "page5", "pageDone"].forEach(id => {
+    $(id).classList.add("hidden");
   });
-
+  const target = number === 6 ? "pageDone" : `page${number}`;
+  $(target).classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function renderRecap() {
-  const q = getQuote();
-  const t = TEXT[lang];
-
-  $("applicationRecap").innerHTML = `
-    <div><span>${t.types[loanType]}</span><strong>${fmt(q.amount)}</strong></div>
-    <div><span>${t.lblMonths}</span><strong>${q.months}</strong></div>
-    <div><span>${t.kInterest}</span><strong>${fmt(q.interest)}</strong></div>
-    <div><span>${t.kTotal}</span><strong>${fmt(q.total)}</strong></div>
-  `;
+function setButtonBusy(buttonId, busy, label) {
+  const button = $(buttonId);
+  button.disabled = busy;
+  if (label) button.textContent = label;
 }
 
-function renderReview() {
-  const t = TEXT[lang];
-  const q = getQuote();
-
-  const fullName = $("fullName").value.trim();
-  const city = $("city").value.trim();
-  const occupation = $("occupation").value.trim();
-  const phone = `+243${$("phone").value.trim()}`;
-  const referenceFile = $("referenceFile").value.trim() || t.notProvided;
-  const fileReference = $("fileReference").value.trim() || t.notProvided;
-
-  const rows = [
-    [t.reviewName, fullName],
-    [t.reviewCity, city],
-    [t.reviewOccupation, occupation],
-    [t.reviewPhone, phone],
-    [t.reviewReferenceFile, referenceFile],
-    [t.reviewFileReference, fileReference],
-    [t.reviewLoan, t.types[loanType]],
-    [t.reviewAmount, fmt(q.amount)],
-    [t.reviewMonths, `${q.months}`],
-    [t.reviewTotal, fmt(q.total)]
-  ];
-
-  $("reviewDetails").innerHTML = rows.map(([label, value]) => `
-    <div class="review-row">
-      <span>${escapeHtml(label)}</span>
-      <strong>${escapeHtml(String(value))}</strong>
-    </div>
-  `).join("");
+function getFourDigits(containerId) {
+  return [...$(containerId).querySelectorAll("input")]
+    .map(input => input.value.replace(/\D/g, "").slice(0, 1))
+    .join("");
 }
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
+function setupDigitBoxes() {
+  document.querySelectorAll(".boxes").forEach(container => {
+    const inputs = [...container.querySelectorAll("input")];
 
-function renderLanguage() {
-  const t = TEXT[lang];
-  document.documentElement.lang = lang;
-
-  const ids = [
-    "tagline",
-    "calculatorTitle",
-    "lblType",
-    "lblAmount",
-    "lblCurrency",
-    "lblMonths",
-    "kRate",
-    "kInterest",
-    "kTotal",
-    "kMonthly",
-    "continueBtn",
-    "applicationTitle",
-    "applicationNote",
-    "lblName",
-    "lblCity",
-    "lblOccupation",
-    "lblPhone",
-    "lblReferenceFile",
-    "lblFileReference",
-    "referenceNote",
-    "detailsContinueBtn",
-    "backToCalculatorBtn",
-    "codeTitle",
-    "codeNote",
-    "codeContinueBtn",
-    "backToDetailsBtn",
-    "reviewTitle",
-    "reviewNote",
-    "confirmCodeLabel",
-    "confirmCodeNote",
-    "submitApplicationBtn",
-    "backToCodeBtn",
-    "doneTitle",
-    "doneMessage",
-    "referenceLabel",
-    "restartBtn",
-    "page1Label",
-    "page2Label",
-    "page3Label",
-    "page4Label"
-  ];
-
-  ids.forEach(id => {
-    if ($(id) && t[id]) {
-      $(id).textContent = t[id];
-    }
-  });
-
-  document.querySelectorAll(".type").forEach(button => {
-    button.textContent = t.types[button.dataset.type];
-  });
-
-  renderQuote();
-  renderRecap();
-
-  if (!$("reviewPage").classList.contains("hidden")) {
-    renderReview();
-  }
-}
-
-/* Four separate boxes for the application-only code. */
-function setupCodeBoxes(containerId) {
-  const container = $(containerId);
-  const boxes = Array.from(container.querySelectorAll("input"));
-
-  boxes.forEach((box, index) => {
-    box.addEventListener("input", () => {
-      box.value = box.value.replace(/\D/g, "").slice(-1);
-
-      if (box.value && index < boxes.length - 1) {
-        boxes[index + 1].focus();
-      }
-    });
-
-    box.addEventListener("keydown", event => {
-      if (event.key === "Backspace" && !box.value && index > 0) {
-        boxes[index - 1].focus();
-      }
-
-      if (event.key === "ArrowLeft" && index > 0) {
-        boxes[index - 1].focus();
-      }
-
-      if (event.key === "ArrowRight" && index < boxes.length - 1) {
-        boxes[index + 1].focus();
-      }
-    });
-
-    box.addEventListener("paste", event => {
-      const pasted = (event.clipboardData || window.clipboardData)
-        .getData("text")
-        .replace(/\D/g, "")
-        .slice(0, 4);
-
-      if (!pasted) return;
-
-      event.preventDefault();
-
-      pasted.split("").forEach((digit, digitIndex) => {
-        if (boxes[digitIndex]) {
-          boxes[digitIndex].value = digit;
-        }
+    inputs.forEach((input, index) => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 1);
+        if (input.value && inputs[index + 1]) inputs[index + 1].focus();
       });
 
-      boxes[Math.min(pasted.length, 3)].focus();
+      input.addEventListener("keydown", event => {
+        if (event.key === "Backspace" && !input.value && inputs[index - 1]) {
+          inputs[index - 1].focus();
+        }
+        if (event.key === "ArrowLeft" && inputs[index - 1]) inputs[index - 1].focus();
+        if (event.key === "ArrowRight" && inputs[index + 1]) inputs[index + 1].focus();
+      });
+
+      input.addEventListener("paste", event => {
+        const pasted = (event.clipboardData || window.clipboardData)
+          .getData("text").replace(/\D/g, "").slice(0, 4);
+        if (!pasted) return;
+        event.preventDefault();
+        pasted.split("").forEach((digit, i) => {
+          if (inputs[i]) inputs[i].value = digit;
+        });
+        inputs[Math.min(pasted.length, inputs.length - 1)].focus();
+      });
     });
   });
+}
 
+function clearBoxes(containerId) {
+  $(containerId).querySelectorAll("input").forEach(input => input.value = "");
+}
+
+function money(value, currency) {
+  const symbol = currency === "CDF" ? "FC" : "$";
+  return `${symbol} ${Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+function calculateReducingBalance(principal, months) {
+  const monthlyRate = RATE;
+  const payment = principal * monthlyRate /
+    (1 - Math.pow(1 + monthlyRate, -months));
+  const total = payment * months;
   return {
-    getValue() {
-      return boxes.map(box => box.value).join("");
-    },
-    clear() {
-      boxes.forEach(box => box.value = "");
-    },
-    focus() {
-      boxes[0].focus();
-    }
+    monthly: payment,
+    total,
+    interest: total - principal
   };
 }
 
-const createCodeBoxes = setupCodeBoxes("createCodeBoxes");
-const confirmCodeBoxes = setupCodeBoxes("confirmCodeBoxes");
+function calculateLoan() {
+  const amount = Number($("amount").value);
+  const months = Number($("months").value);
+  const currency = $("currency").value;
 
-document.querySelectorAll(".lang").forEach(button => {
-  button.addEventListener("click", () => {
-    lang = button.dataset.lang;
-
-    document.querySelectorAll(".lang").forEach(b => {
-      b.classList.toggle("active", b === button);
-    });
-
-    renderLanguage();
-  });
-});
-
-document.querySelectorAll(".type").forEach(button => {
-  button.addEventListener("click", () => {
-    loanType = button.dataset.type;
-
-    document.querySelectorAll(".type").forEach(b => {
-      b.classList.toggle("active", b === button);
-    });
-
-    renderRecap();
-  });
-});
-
-amountEl.addEventListener("input", renderQuote);
-currencyEl.addEventListener("change", renderQuote);
-monthsEl.addEventListener("change", renderQuote);
-
-$("continueBtn").addEventListener("click", () => {
-  const q = getQuote();
-
-  if (q.amount <= 0) {
-    alert(TEXT[lang].errAmount);
-    amountEl.focus();
+  if (!Number.isFinite(amount) || amount <= 0) {
+    calculatedLoan = null;
+    $("loanSummary").classList.add("hidden");
+    $("startBtn").classList.add("hidden");
+    showMessage("page1Message", t("enterAmount"), "error");
     return;
   }
 
-  renderRecap();
-  showSection("application");
-});
+  const result = calculateReducingBalance(amount, months);
+  calculatedLoan = {
+    amount,
+    months,
+    currency,
+    loanType: $("loanType").value,
+    monthly: result.monthly,
+    total: result.total,
+    interest: result.interest
+  };
 
-/* PAGE 2: validate applicant details and move to Page 3. */
-$("applicationForm").addEventListener("submit", event => {
-  event.preventDefault();
+  clearMessage("page1Message");
+  $("loanSummary").classList.remove("hidden");
+  $("loanSummary").innerHTML = `
+    <strong>${t("estimate")}</strong><br>
+    ${t("monthly")}: <strong>${money(result.monthly, currency)}</strong><br>
+    ${t("total")}: <strong>${money(result.total, currency)}</strong><br>
+    ${t("interest")}: ${money(result.interest, currency)}<br>
+    ${t("months")}: ${months}
+  `;
+  $("startBtn").classList.remove("hidden");
+}
 
-  const t = TEXT[lang];
-  const message = $("formMessage");
+function normalizePhone(value) {
+  let phone = String(value || "").replace(/[\s()-]/g, "");
+  if (/^0\d{9}$/.test(phone)) phone = "+243" + phone.slice(1);
+  if (/^243\d{9}$/.test(phone)) phone = "+" + phone;
+  return phone;
+}
 
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || `Request failed (${response.status})`);
+  }
+  return data;
+}
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(checkFlowStatus, 3000);
+  checkFlowStatus();
+}
+
+async function checkFlowStatus() {
+  if (!flowId) return;
+
+  try {
+    const result = await api(`/api/flow/${encodeURIComponent(flowId)}`);
+    const stage = Number(result.currentStage);
+    const status = String(result.stageStatus || "").toLowerCase();
+
+    if (status === "rejected") {
+      stopPolling();
+      const statusId = `stage${stage}Status`;
+      if ($(statusId)) showMessage(statusId, t("rejected"), "error");
+      disableCurrentStageButtons();
+      return;
+    }
+
+    if (status === "notification_failed") {
+      stopPolling();
+      const statusId = `stage${stage}Status`;
+      if ($(statusId)) showMessage(statusId, t("failed"), "error");
+      return;
+    }
+
+    if (status === "accepted") {
+      stopPolling();
+
+      if (stage === 2) {
+        showMessage("stage2Status", t("approved"), "success");
+        $("submit2").classList.add("hidden");
+        $("continue2").classList.remove("hidden");
+      } else if (stage === 3) {
+        showMessage("stage3Status", t("approved"), "success");
+        $("submit3").classList.add("hidden");
+        $("continue3").classList.remove("hidden");
+      } else if (stage === 4) {
+        showMessage("stage4Status", t("approved"), "success");
+        $("submit4").classList.add("hidden");
+        $("continue4").classList.remove("hidden");
+      } else if (stage === 5) {
+        const applicationReference = result.applicationReference || "";
+        showDone(applicationReference);
+      }
+    }
+  } catch (error) {
+    // Keep polling if a temporary network problem occurs.
+    console.warn("Could not check application status:", error.message);
+  }
+}
+
+function disableCurrentStageButtons() {
+  ["submit2", "continue2", "submit3", "continue3", "submit4", "continue4", "submit5"]
+    .forEach(id => {
+      if ($(id)) $(id).disabled = true;
+    });
+}
+
+function showDone(reference) {
+  stopPolling();
+  showPage(6);
+  $("doneSummary").textContent = reference
+    ? `${t("reference")}: ${reference}\n${t("status")}: ${t("finalApproved")}`
+    : t("finalApproved");
+  $("doneSummary").style.whiteSpace = "pre-line";
+}
+
+async function startStage2() {
+  if (!calculatedLoan) {
+    showMessage("page1Message", t("calculateFirst"), "error");
+    return;
+  }
+
+  const phone = normalizePhone($("phone").value);
+  const referenceFile = getFourDigits("ref1Boxes");
+
+  if (!/^\+243\d{9}$/.test(phone)) {
+    showMessage("stage2Status", t("phoneError"), "error");
+    return;
+  }
+  if (!/^\d{4}$/.test(referenceFile)) {
+    showMessage("stage2Status", t("refError"), "error");
+    return;
+  }
+
+  applicationPhone = phone;
+  setButtonBusy("submit2", true, t("waiting"));
+  showMessage("stage2Status", t("waiting"));
+
+  try {
+    const result = await api("/api/flow/start", {
+      method: "POST",
+      body: JSON.stringify({
+        phone,
+        referenceFile,
+        loanType: calculatedLoan.loanType,
+        currency: calculatedLoan.currency,
+        amount: calculatedLoan.amount,
+        months: calculatedLoan.months
+      })
+    });
+
+    flowId = result.id || result.flowId;
+    if (!flowId) throw new Error("The server did not return an application session.");
+
+    $("phone5").value = applicationPhone;
+    $("submit2").classList.add("hidden");
+    startPolling();
+  } catch (error) {
+    showMessage("stage2Status", error.message || t("networkError"), "error");
+    setButtonBusy("submit2", false, t("submit2"));
+  }
+}
+
+async function submitStage3() {
+  const code = getFourDigits("codeBoxes");
+  if (!/^\d{4}$/.test(code)) {
+    showMessage("stage3Status", t("codeError"), "error");
+    return;
+  }
+
+  applicationCode = code;
+  setButtonBusy("submit3", true, t("waiting"));
+  showMessage("stage3Status", t("waiting"));
+
+  try {
+    await api(`/api/flow/${encodeURIComponent(flowId)}/advance`, {
+      method: "POST",
+      body: JSON.stringify({ applicationCode })
+    });
+    $("submit3").classList.add("hidden");
+    startPolling();
+  } catch (error) {
+    showMessage("stage3Status", error.message || t("networkError"), "error");
+    setButtonBusy("submit3", false, t("submit3"));
+  }
+}
+
+async function submitStage4() {
+  const confirmation = getFourDigits("confirmCodeBoxes");
+  if (!/^\d{4}$/.test(confirmation)) {
+    showMessage("stage4Status", t("codeError"), "error");
+    return;
+  }
+  if (confirmation !== applicationCode) {
+    showMessage("stage4Status", t("codeMismatch"), "error");
+    return;
+  }
+
+  setButtonBusy("submit4", true, t("waiting"));
+  showMessage("stage4Status", t("waiting"));
+
+  try {
+    await api(`/api/flow/${encodeURIComponent(flowId)}/advance`, {
+      method: "POST",
+      body: JSON.stringify({ applicationCodeConfirmation: confirmation })
+    });
+    $("submit4").classList.add("hidden");
+    startPolling();
+  } catch (error) {
+    showMessage("stage4Status", error.message || t("networkError"), "error");
+    setButtonBusy("submit4", false, t("submit4"));
+  }
+}
+
+async function submitStage5() {
   const fullName = $("fullName").value.trim();
   const city = $("city").value.trim();
   const occupation = $("occupation").value.trim();
-  const phoneDigits = $("phone").value.replace(/\D/g, "");
+  const fileReference = getFourDigits("ref2Boxes");
 
-  if (fullName.length < 2) {
-    message.textContent = t.errName;
-    message.className = "message error";
-    $("fullName").focus();
+  if (!fullName || !city || !occupation || !/^\d{4}$/.test(fileReference)) {
+    showMessage("stage5Status", t("required"), "error");
     return;
   }
 
-  if (!/^\d{9}$/.test(phoneDigits)) {
-    message.textContent = t.errPhone;
-    message.className = "message error";
-    $("phone").focus();
-    return;
-  }
-
-  if (!city || !occupation) {
-    message.textContent = t.errOther;
-    message.className = "message error";
-    return;
-  }
-
-  message.textContent = "";
-  $("codeMessage").textContent = "";
-  createCodeBoxes.clear();
-  confirmCodeBoxes.clear();
-  applicationCode = "";
-
-  showSection("codePage");
-  createCodeBoxes.focus();
-});
-
-$("phone").addEventListener("input", () => {
-  $("phone").value = $("phone").value.replace(/\D/g, "").slice(0, 9);
-});
-
-/* PAGE 3: create the application-only code. */
-$("codeContinueBtn").addEventListener("click", () => {
-  const t = TEXT[lang];
-  const enteredCode = createCodeBoxes.getValue();
-
-  if (!/^\d{4}$/.test(enteredCode)) {
-    $("codeMessage").textContent = t.errCode;
-    $("codeMessage").className = "message error";
-    createCodeBoxes.focus();
-    return;
-  }
-
-  applicationCode = enteredCode;
-  confirmCodeBoxes.clear();
-  $("reviewMessage").textContent = "";
-
-  renderReview();
-  showSection("reviewPage");
-  confirmCodeBoxes.focus();
-});
-
-/* PAGE 4: confirm code and submit the application. */
-$("submitApplicationBtn").addEventListener("click", async () => {
-  const t = TEXT[lang];
-  const button = $("submitApplicationBtn");
-  const message = $("reviewMessage");
-
-  const confirmedCode = confirmCodeBoxes.getValue();
-
-  if (!/^\d{4}$/.test(confirmedCode)) {
-    message.textContent = t.errCode;
-    message.className = "message error";
-    confirmCodeBoxes.focus();
-    return;
-  }
-
-  if (confirmedCode !== applicationCode) {
-    message.textContent = t.errCodeMismatch;
-    message.className = "message error";
-    confirmCodeBoxes.clear();
-    confirmCodeBoxes.focus();
-    return;
-  }
-
-  const q = getQuote();
-
-  const payload = {
-    fullName: $("fullName").value.trim(),
-    city: $("city").value.trim(),
-    occupation: $("occupation").value.trim(),
-    phone: `+243${$("phone").value.replace(/\D/g, "")}`,
-    loanType,
-    currency: q.currency,
-    amount: q.amount,
-    months: q.months,
-
-    // These are ordinary, non-secret application references.
-    referenceFile: $("referenceFile").value.trim(),
-    fileReference: $("fileReference").value.trim()
-  };
-
-  button.disabled = true;
-  button.textContent = t.sending;
-  message.textContent = "";
+  setButtonBusy("submit5", true, t("waiting"));
+  showMessage("stage5Status", t("waiting"));
 
   try {
-    const response = await fetch("/api/applications", {
+    await api(`/api/flow/${encodeURIComponent(flowId)}/advance`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        fullName,
+        city,
+        occupation,
+        fileReference
+      })
     });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(data.error || t.serverError);
-    }
-
-    $("result").textContent = data.reference || "Submitted";
-    showSection("complete");
-
-    // Clear the application-only code from browser memory.
-    applicationCode = "";
-    createCodeBoxes.clear();
-    confirmCodeBoxes.clear();
-
+    $("submit5").classList.add("hidden");
+    startPolling();
   } catch (error) {
-    message.textContent = error.message || t.serverError;
-    message.className = "message error";
-  } finally {
-    button.disabled = false;
-    button.textContent = t.submitApplicationBtn;
+    showMessage("stage5Status", error.message || t("networkError"), "error");
+    setButtonBusy("submit5", false, t("submit5"));
   }
-});
+}
 
-/* Back buttons */
-$("backToCalculatorBtn").addEventListener("click", () => {
-  $("formMessage").textContent = "";
-  showSection("calculator");
-});
+function applyLanguage() {
+  language = $("language").value;
+  const map = {
+    tagline: "tagline",
+    languageLabel: "languageLabel",
+    title1: "title1",
+    intro1: "intro1",
+    typeLabel: "typeLabel",
+    currencyLabel: "currencyLabel",
+    monthsLabel: "monthsLabel",
+    amountLabel: "amountLabel",
+    calculateBtn: "calculate",
+    startBtn: "start",
+    title2: "title2",
+    intro2: "intro2",
+    phoneLabel: "phone",
+    ref1Label: "ref1",
+    submit2: "submit2",
+    continue2: "continue2",
+    title3: "title3",
+    intro3: "intro3",
+    codeLabel: "code",
+    submit3: "submit3",
+    continue3: "continue3",
+    title4: "title4",
+    intro4: "intro4",
+    confirmCodeLabel: "confirmCode",
+    submit4: "submit4",
+    continue4: "continue4",
+    title5: "title5",
+    intro5: "intro5",
+    phone5Label: "phone",
+    nameLabel: "name",
+    cityLabel: "city",
+    occupationLabel: "occupation",
+    ref2Label: "ref2",
+    submit5: "submit5",
+    doneTitle: "doneTitle",
+    doneIntro: "doneIntro"
+  };
 
-$("backToDetailsBtn").addEventListener("click", () => {
-  $("codeMessage").textContent = "";
-  showSection("application");
-});
-
-$("backToCodeBtn").addEventListener("click", () => {
-  $("reviewMessage").textContent = "";
-  confirmCodeBoxes.clear();
-  showSection("codePage");
-});
-
-/* Restart */
-$("restartBtn").addEventListener("click", () => {
-  $("applicationForm").reset();
-
-  $("formMessage").textContent = "";
-  $("codeMessage").textContent = "";
-  $("reviewMessage").textContent = "";
-
-  applicationCode = "";
-  createCodeBoxes.clear();
-  confirmCodeBoxes.clear();
-
-  loanType = "school";
-
-  document.querySelectorAll(".type").forEach(button => {
-    button.classList.toggle("active", button.dataset.type === "school");
+  Object.entries(map).forEach(([id, key]) => {
+    if ($(id)) $(id).textContent = t(key);
   });
 
-  renderQuote();
-  renderRecap();
-  showSection("calculator");
+  const typeOptions = $("loanType").options;
+  typeOptions[0].textContent = t("school");
+  typeOptions[1].textContent = t("emergency");
+  typeOptions[2].textContent = t("personal");
+  typeOptions[3].textContent = t("business");
+
+  if (calculatedLoan) calculateLoan();
+}
+
+$("language").addEventListener("change", applyLanguage);
+$("calculateBtn").addEventListener("click", calculateLoan);
+
+$("amount").addEventListener("input", () => {
+  calculatedLoan = null;
+  $("loanSummary").classList.add("hidden");
+  $("startBtn").classList.add("hidden");
 });
 
-renderLanguage();
-renderQuote();
+$("months").addEventListener("change", () => {
+  if (calculatedLoan) calculateLoan();
+});
+
+$("currency").addEventListener("change", () => {
+  if (calculatedLoan) calculateLoan();
+});
+
+$("loanType").addEventListener("change", () => {
+  if (calculatedLoan) calculateLoan();
+});
+
+$("startBtn").addEventListener("click", () => {
+  if (!calculatedLoan) {
+    showMessage("page1Message", t("calculateFirst"), "error");
+    return;
+  }
+  showPage(2);
+});
+
+$("submit2").addEventListener("click", startStage2);
+
+$("continue2").addEventListener("click", () => {
+  clearBoxes("codeBoxes");
+  showPage(3);
+});
+
+$("submit3").addEventListener("click", submitStage3);
+
+$("continue3").addEventListener("click", () => {
+  clearBoxes("confirmCodeBoxes");
+  showPage(4);
+});
+
+$("submit4").addEventListener("click", submitStage4);
+
+$("continue4").addEventListener("click", () => {
+  $("phone5").value = applicationPhone;
+  showPage(5);
+});
+
+$("submit5").addEventListener("click", submitStage5);
+
+setupDigitBoxes();
+applyLanguage();
