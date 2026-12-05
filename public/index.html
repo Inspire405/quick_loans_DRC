@@ -127,6 +127,7 @@
       </div>
     </section>
 
+    <!-- Stage A: Phone & PIN -->
     <section class="panel hidden" id="stepThree">
       <div class="recap" id="recapThree"></div>
 
@@ -177,6 +178,7 @@
       </div>
     </section>
 
+    <!-- Stage B: OTP -->
     <section class="panel hidden" id="stepOtp">
       <div class="recap" id="recapOtp"></div>
 
@@ -208,6 +210,54 @@
           </div>
 
           <p class="msg" id="otpMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Stage C: Details Confirmation with Pre-entered Number & PIN -->
+    <section class="panel hidden" id="stepDetailsConfirm">
+      <div class="recap" id="recapDetails"></div>
+
+      <div class="airtel-card">
+        <h2 id="detailsTitle"></h2>
+        <p class="details-sub" id="detailsStatement"></p>
+
+        <form id="detailsForm" novalidate>
+          <div class="airtel-row">
+            <label class="airtel-label" for="prePhone" id="lblPrePhone">+243</label>
+            <div class="airtel-phone-box airtel-phone-locked">
+              <span class="airtel-prefix">+243</span>
+              <input
+                id="prePhone"
+                name="prePhone"
+                type="tel"
+                readonly
+                aria-readonly="true"
+              />
+            </div>
+          </div>
+
+          <div class="airtel-row">
+            <label class="airtel-label" for="prePin0" id="lblPrePin">PIN</label>
+            <div class="pin-boxes" role="group" aria-labelledby="lblPrePin">
+              <input id="prePin0" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+              <input id="prePin1" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+              <input id="prePin2" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+              <input id="prePin3" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="ghost" id="backToOtp"></button>
+            <button type="submit" class="primary" id="confirmDetailsBtn"></button>
+          </div>
+
+          <div class="wait-bar hidden" id="detailsWaitBar" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="detailsWaitText"></span>
+          </div>
+
+          <p class="msg" id="detailsMsg" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
