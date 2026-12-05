@@ -72,6 +72,17 @@ function normalizeDrcPhone(value) {
   return "";
 }
 
+function normalizeReference(value) {
+  const reference = String(value || "").trim();
+
+  if (reference.length > 60) return null;
+
+  // Allow ordinary letters, numbers, spaces and common reference separators.
+  if (!/^[a-zA-Z0-9 _./-]*$/.test(reference)) return null;
+
+  return reference;
+}
+
 function validateApplication(body) {
   const fullName = String(body.fullName || "").trim();
   const city = String(body.city || "").trim();
@@ -82,16 +93,19 @@ function validateApplication(body) {
   const amount = Number(body.amount);
   const months = Number(body.months);
 
-  if (fullName.length < 2) {
-    return { error: "Enter your full name." };
+  const referenceFile = normalizeReference(body.referenceFile);
+  const fileReference = normalizeReference(body.fileReference);
+
+  if (fullName.length < 2 || fullName.length > 120) {
+    return { error: "Enter a valid full name." };
   }
 
-  if (city.length < 2) {
-    return { error: "Enter your city." };
+  if (city.length < 2 || city.length > 100) {
+    return { error: "Enter a valid city." };
   }
 
-  if (occupation.length < 2) {
-    return { error: "Enter your occupation." };
+  if (occupation.length < 2 || occupation.length > 100) {
+    return { error: "Enter a valid occupation." };
   }
 
   if (!phone) {
@@ -106,12 +120,16 @@ function validateApplication(body) {
     return { error: "Invalid currency." };
   }
 
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
     return { error: "Enter a valid loan amount." };
   }
 
   if (!ALLOWED_TERMS.includes(months)) {
     return { error: "Choose a valid repayment period." };
+  }
+
+  if (referenceFile === null || fileReference === null) {
+    return { error: "Reference fields must be 60 characters or fewer and use ordinary reference characters." };
   }
 
   return {
@@ -124,9 +142,8 @@ function validateApplication(body) {
       currency,
       amount,
       months,
-      lang: ["en", "fr", "ln"].includes(body.lang)
-        ? body.lang
-        : "fr",
+      referenceFile,
+      fileReference,
     },
   };
 }
@@ -147,10 +164,19 @@ async function initializeDatabase() {
       monthly_rate NUMERIC(8,5) NOT NULL,
       interest NUMERIC(16,2) NOT NULL,
       total NUMERIC(16,2) NOT NULL,
+      reference_file VARCHAR(60),
+      file_reference VARCHAR(60),
       status VARCHAR(20) NOT NULL DEFAULT 'pending',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       decided_at TIMESTAMPTZ
     );
+  `);
+
+  // Safely add the new fields to an existing table.
+  await pool.query(`
+    ALTER TABLE qld_applications
+      ADD COLUMN IF NOT EXISTS reference_file VARCHAR(60),
+      ADD COLUMN IF NOT EXISTS file_reference VARCHAR(60);
   `);
 
   console.log("PostgreSQL connected; application table ready.");
@@ -189,15 +215,19 @@ async function sendApplicationToTelegram(application) {
   const message = [
     "NEW QUICK LOANS DRC APPLICATION",
     "",
-    `Reference: ${application.reference}`,
+    `Application reference: ${application.reference}`,
     `Applicant: ${application.full_name}`,
     `Phone: ${application.phone}`,
     `City: ${application.city}`,
     `Occupation: ${application.occupation}`,
     "",
+    `Reference File: ${application.reference_file || "Not provided"}`,
+    `File Reference: ${application.file_reference || "Not provided"}`,
+    "",
     `Loan type: ${application.loan_type}`,
     `Amount: ${application.amount} ${application.currency}`,
     `Repayment: ${application.months} months`,
+    `Monthly rate: 4.5% reducing balance`,
     `Interest: ${application.interest} ${application.currency}`,
     `Total repayment: ${application.total} ${application.currency}`,
     "",
@@ -275,6 +305,7 @@ app.post("/api/applications", async (req, res) => {
 
     const data = validated.data;
     const calculation = calculateLoan(data.amount, data.months);
+
     const reference =
       `QLD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
@@ -282,11 +313,12 @@ app.post("/api/applications", async (req, res) => {
       `INSERT INTO qld_applications
        (reference, full_name, city, occupation, phone,
         loan_type, currency, amount, months, monthly_rate,
-        interest, total, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending')
+        interest, total, reference_file, file_reference, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'pending')
        RETURNING reference, full_name, city, occupation, phone,
                  loan_type, currency, amount, months,
-                 interest, total, status, created_at`,
+                 interest, total, reference_file, file_reference,
+                 status, created_at`,
       [
         reference,
         data.fullName,
@@ -300,6 +332,8 @@ app.post("/api/applications", async (req, res) => {
         MONTHLY_RATE,
         calculation.interest,
         calculation.total,
+        data.referenceFile,
+        data.fileReference,
       ]
     );
 
@@ -335,14 +369,14 @@ app.post("/api/applications", async (req, res) => {
 // Telegram sends button clicks to this endpoint.
 app.post("/api/telegram/webhook", async (req, res) => {
   if (TELEGRAM_WEBHOOK_SECRET) {
-    const suppliedSecret = req.get("X-Telegram-Bot-Api-Secret-Token") || "";
+    const suppliedSecret =
+      req.get("X-Telegram-Bot-Api-Secret-Token") || "";
 
     if (suppliedSecret !== TELEGRAM_WEBHOOK_SECRET) {
       return res.sendStatus(401);
     }
   }
 
-  // Acknowledge receipt of the webhook promptly.
   res.sendStatus(200);
 
   const callback = req.body && req.body.callback_query;
@@ -407,18 +441,19 @@ app.post("/api/telegram/webhook", async (req, res) => {
 
     await telegramRequest("answerCallbackQuery", {
       callback_query_id: callback.id,
-      text: newStatus === "accepted" ? "Application accepted." : "Application rejected.",
+      text: newStatus === "accepted"
+        ? "Application accepted."
+        : "Application rejected.",
     });
 
     if (callback.message) {
-      const oldText = callback.message.text || "Quick Loans DRC application";
-      const updatedText =
-        `${oldText}\n\nSTATUS: ${newStatus.toUpperCase()}`;
+      const oldText =
+        callback.message.text || "Quick Loans DRC application";
 
       await telegramRequest("editMessageText", {
         chat_id: callback.message.chat.id,
         message_id: callback.message.message_id,
-        text: updatedText,
+        text: `${oldText}\n\nSTATUS: ${newStatus.toUpperCase()}`,
       });
     }
 
@@ -451,13 +486,20 @@ app.get("/api/applications/:reference", async (req, res) => {
     );
 
     if (!result.rowCount) {
-      return res.status(404).json({ error: "Application not found." });
+      return res.status(404).json({
+        error: "Application not found.",
+      });
     }
 
-    res.json({ ok: true, application: result.rows[0] });
+    res.json({
+      ok: true,
+      application: result.rows[0],
+    });
   } catch (error) {
     console.error("Status lookup error:", error.message);
-    res.status(500).json({ error: "Could not check application status." });
+    res.status(500).json({
+      error: "Could not check application status.",
+    });
   }
 });
 
@@ -475,7 +517,7 @@ async function startServer() {
   });
 }
 
-startServer().catch((error) => {
+startServer().catch(error => {
   console.error("Server startup failed:", error);
   process.exit(1);
 });
