@@ -94,89 +94,79 @@
     .airtel-stage {
       position: relative;
       width: 100%;
-      border-radius: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 18px;
       overflow: hidden;
-      background: #b91c1c;
+      background: #c8102e;
+      box-shadow: 0 12px 28px rgba(185, 28, 28, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
     .airtel-stage-img {
       display: block;
       width: 100%;
       height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
     }
     .airtel-stage #phone {
       position: absolute;
-      top: 41.8%;
-      left: 31.5%;
-      width: 60.5%;
-      height: 5.4%;
+      top: 41.3%;
+      left: 33.4%;
+      width: 58.6%;
+      height: 6.4%;
       min-height: 0;
-      padding: 0 10px;
-      border: none;
+      padding: 0 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
       border-radius: 6px;
-      background: transparent;
-      color: #fff;
-      font-size: 16px;
+      background: rgba(120, 8, 20, 0.35);
+      color: #ffffff;
+      font-size: clamp(14px, 3.8vw, 18px);
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .airtel-stage #phone::placeholder {
-      color: rgba(255, 255, 255, 0.55);
+      color: rgba(255, 255, 255, 0.58);
+      font-weight: 600;
+      letter-spacing: 0.08em;
     }
     .airtel-stage #ref1Boxes {
       position: absolute;
-      top: 50.2%;
-      left: 30.8%;
-      width: 62%;
-      height: 6.4%;
+      top: 49.4%;
+      left: 33.3%;
+      width: 58.8%;
+      height: 7.5%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: clamp(5px, 1.8vw, 10px);
     }
     .airtel-stage #ref1Boxes input {
       width: 100%;
       height: 100%;
       min-height: 0;
       padding: 0;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: #fff;
-      font-size: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 7px;
+      background: rgba(120, 8, 20, 0.35);
+      color: #ffffff;
+      font-size: clamp(16px, 4.4vw, 22px);
       font-weight: 700;
       text-align: center;
+      line-height: 1;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .airtel-stage #phone:hover,
+    .airtel-stage #ref1Boxes input:hover {
+      background: rgba(120, 8, 20, 0.5);
+      border-color: #ffffff;
     }
     .airtel-stage #phone:focus,
     .airtel-stage #ref1Boxes input:focus {
-      outline: 2px solid #fff;
-      outline-offset: 1px;
-      background: rgba(255, 255, 255, 0.12);
-    }
-    .full-wait {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(7, 25, 82, 0.92);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 20px;
-      text-align: center;
-      font-size: 17px;
-      font-weight: 700;
-    }
-    .full-wait-spinner {
-      width: 42px;
-      height: 42px;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+      outline: none;
+      border-color: #ffffff;
+      background: rgba(90, 4, 14, 0.62);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.32);
     }
     button {
       width: 100%;
@@ -360,20 +350,14 @@
 
       <div id="stage4Status" aria-live="polite"></div>
       <button type="button" id="submit4">Confirm</button>
-      <button type="button" id="resend4" class="secondary">Resend</button>
     </section>
 
     <section id="pageDone" class="card hidden">
       <h2 id="doneTitle">Application received</h2>
-      <p class="sub" id="doneIntro">Your loan application has been received successfully and is being processed.</p>
+      <p class="sub" id="doneIntro">Your loan application has been received successfully. Wait as we process your request.</p>
       <div class="summary" id="doneSummary"></div>
     </section>
   </main>
-
-  <div id="waitOverlay" class="full-wait hidden" role="status" aria-live="assertive">
-    <div class="full-wait-spinner"></div>
-    <div id="waitOverlayText">Please wait until accepted</div>
-  </div>
 
   <footer>QUICK LOANS DRC</footer>
   <script src="/app.js" defer></script>
