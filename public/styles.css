@@ -145,6 +145,12 @@ input, select {
   box-shadow: 0 10px 24px rgba(179, 0, 0, 0.22);
 }
 
+.details-sub {
+  margin: 6px 0 16px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .airtel-banner {
   display: block;
   width: 100%;
