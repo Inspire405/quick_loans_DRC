@@ -163,16 +163,7 @@
             <button type="submit" class="primary" id="toOtpBtn"></button>
           </div>
 
-          <div class="wait-bar hidden" id="pinWaitBar" role="status" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            <span id="pinWaitText"></span>
-          </div>
-
           <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
-
-          <div class="retry-row hidden" id="pinRetryRow">
-            <button type="button" class="ghost" id="resendPinBtn"></button>
-          </div>
         </form>
       </div>
     </section>
@@ -201,11 +192,6 @@
           <div class="actions">
             <button type="button" class="ghost" id="backToThree"></button>
             <button type="submit" class="primary" id="verifyOtpBtn"></button>
-          </div>
-
-          <div class="wait-bar hidden" id="otpWaitBar" role="status" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            <span id="otpWaitText"></span>
           </div>
 
           <p class="msg" id="otpMsg" role="status" aria-live="polite"></p>
@@ -251,11 +237,6 @@
             <button type="submit" class="primary" id="confirmDetailsBtn"></button>
           </div>
 
-          <div class="wait-bar hidden" id="detailsWaitBar" role="status" aria-live="polite">
-            <span class="spinner" aria-hidden="true"></span>
-            <span id="detailsWaitText"></span>
-          </div>
-
           <p class="msg" id="detailsMsg" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -269,6 +250,13 @@
       <button type="button" class="primary" id="startAgain"></button>
     </section>
   </main>
+
+  <div class="wait-overlay hidden" id="waitOverlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="wait-overlay-box">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="waitOverlayText">Please wait...</span>
+    </div>
+  </div>
 
   <script src="/app.js"></script>
 </body>
