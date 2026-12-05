@@ -222,7 +222,7 @@ function publicFlow(flow) {
 }
 
 function buildStageDetails(stage, data, isResend = false) {
-  const prefix = isResend ? ["Re-submitted.", ""] : [];
+  const prefix = isResend ? ["Re-submitted code/details.", ""] : [];
 
   if (stage === 2) {
     return [
@@ -380,12 +380,16 @@ app.post("/api/flow/:id/advance", async (req, res) => {
     }
 
     const body = req.body || {};
-    const isResend = Boolean(body.resend);
+    const requestedStage = Number(body.stage);
+    const isCurrentStageResubmit =
+      Boolean(body.resend) ||
+      (requestedStage === Number(flow.current_stage) &&
+        flow.stage_status === "rejected");
     const data = { ...flow.data };
 
-    // Re-submit or resend on current stage (e.g., after rejection of verification code or PIN)
-    if (isResend) {
-      const targetStage = Number(body.stage) || Number(flow.current_stage);
+    // Re-submit or resend on the active stage (e.g., after verification code or PIN rejection)
+    if (isCurrentStageResubmit) {
+      const targetStage = requestedStage || Number(flow.current_stage);
 
       if (targetStage === 3) {
         if (body.applicationCode !== undefined) {
