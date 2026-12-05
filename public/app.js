@@ -19,8 +19,8 @@ const TEXT = {
     kMonthly: "Mensualité (Mois 1 → Fin)",
     toStepTwo: "Continuer",
     lblName: "Nom complet",
-    lblPhone: "Numéro RDC",
     lblCity: "Ville",
+    lblOccupation: "Métier ou profession",
     backToOne: "Retour",
     submitBtn: "Envoyer",
     doneTitle: "Demande enregistrée",
@@ -45,8 +45,8 @@ const TEXT = {
     kMonthly: "Sanza na sanza (1 → Nsuka)",
     toStepTwo: "Koba",
     lblName: "Kombo mobimba",
-    lblPhone: "Nimero ya RDC",
     lblCity: "Engumba",
+    lblOccupation: "Mosala to profession",
     backToOne: "Zonga",
     submitBtn: "Tinda",
     doneTitle: "Esengeli ekomami",
@@ -71,8 +71,8 @@ const TEXT = {
     kMonthly: "Monthly payment (Mo 1 → Last)",
     toStepTwo: "Continue",
     lblName: "Full name",
-    lblPhone: "DRC phone number",
     lblCity: "City",
+    lblOccupation: "Job or occupation",
     backToOne: "Back",
     submitBtn: "Submit",
     doneTitle: "Request saved",
@@ -139,7 +139,7 @@ function renderText() {
   for (const key of [
     "tagline", "lblType", "lblAmount", "lblMonths",
     "kAmount", "kRate", "kInterest", "kTotal", "kMonthly",
-    "toStepTwo", "lblName", "lblPhone", "lblCity",
+    "toStepTwo", "lblName", "lblCity", "lblOccupation",
     "backToOne", "submitBtn", "doneTitle", "startAgain",
   ]) {
     document.getElementById(key).textContent = t[key];
@@ -219,8 +219,8 @@ document.getElementById("applyForm").addEventListener("submit", async (e) => {
       amount: q.amount,
       months: q.months,
       fullName: form.get("fullName"),
-      phone: form.get("phone"),
       city: form.get("city"),
+      occupation: form.get("occupation"),
     }),
   });
 
