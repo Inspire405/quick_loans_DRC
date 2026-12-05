@@ -5,7 +5,7 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const FLAT_MONTHLY_RATE = 0.08;
+const MONTHLY_RATE = 0.045;
 const ALLOWED_TYPES = ["school", "emergency", "personal", "business"];
 const ALLOWED_TERMS = [2, 4, 6, 8, 10, 12, 14, 16, 18];
 const ALLOWED_CURRENCIES = ["USD", "CDF"];
@@ -58,14 +58,14 @@ app.post("/api/applications", (req, res) => {
   let rawInterest = 0;
 
   for (let m = 0; m < term; m += 1) {
-    rawInterest += remaining * FLAT_MONTHLY_RATE;
+    rawInterest += remaining * MONTHLY_RATE;
     remaining -= principalPart;
   }
 
   const interest = Number(rawInterest.toFixed(2));
   const total = Number((principal + interest).toFixed(2));
-  const firstMonthly = Number((principalPart + principal * FLAT_MONTHLY_RATE).toFixed(2));
-  const lastMonthly = Number((principalPart + principalPart * FLAT_MONTHLY_RATE).toFixed(2));
+  const firstMonthly = Number((principalPart + principal * MONTHLY_RATE).toFixed(2));
+  const lastMonthly = Number((principalPart + principalPart * MONTHLY_RATE).toFixed(2));
   const monthlyInstallment = firstMonthly;
   const reference = `QLD-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
@@ -76,7 +76,7 @@ app.post("/api/applications", (req, res) => {
     currency,
     amount: principal,
     months: term,
-    monthlyRate: FLAT_MONTHLY_RATE,
+    monthlyRate: MONTHLY_RATE,
     interest,
     total,
     firstMonthly,
