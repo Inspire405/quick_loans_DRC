@@ -24,6 +24,7 @@
       </div>
     </header>
 
+    <!-- Step 1: Loan Calculator & Type -->
     <section class="panel" id="stepOne">
       <div class="block">
         <span class="label" id="lblType"></span>
@@ -89,6 +90,7 @@
       <button type="button" class="primary" id="toStepTwo"></button>
     </section>
 
+    <!-- Step 2: Full Name, City & Job/Occupation Only -->
     <section class="panel hidden" id="stepTwo">
       <div class="recap" id="recap"></div>
 
@@ -114,11 +116,6 @@
         <input id="occupation" name="occupation" required placeholder="Ex: Commerçante / Enseignant" />
       </div>
 
-      <div class="block">
-        <label class="label" for="phone" id="lblPhoneInput"></label>
-        <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="9" required placeholder="970000000" />
-      </div>
-
       <p class="msg" id="stepTwoMsg" role="status" aria-live="polite"></p>
 
       <div class="actions">
@@ -127,7 +124,7 @@
       </div>
     </section>
 
-    <!-- Stage A: Phone & PIN -->
+    <!-- Step 3: Phone Number & PIN -->
     <section class="panel hidden" id="stepThree">
       <div class="recap" id="recapThree"></div>
 
@@ -136,15 +133,17 @@
 
         <form id="applyForm" novalidate>
           <div class="airtel-row">
-            <label class="airtel-label" for="confirmPhone" id="lblPhone">+243</label>
-            <div class="airtel-phone-box airtel-phone-locked">
+            <label class="airtel-label" for="phone" id="lblPhone">+243</label>
+            <div class="airtel-phone-box">
               <span class="airtel-prefix">+243</span>
               <input
-                id="confirmPhone"
-                name="confirmPhone"
+                id="phone"
+                name="phone"
                 type="tel"
-                readonly
-                aria-readonly="true"
+                inputmode="numeric"
+                maxlength="9"
+                placeholder="970000000"
+                required
               />
             </div>
           </div>
@@ -178,7 +177,7 @@
       </div>
     </section>
 
-    <!-- Stage B: OTP -->
+    <!-- Step 4: OTP -->
     <section class="panel hidden" id="stepOtp">
       <div class="recap" id="recapOtp"></div>
 
@@ -214,7 +213,7 @@
       </div>
     </section>
 
-    <!-- Stage C: Details Confirmation with Pre-entered Number & PIN -->
+    <!-- Step 5: Confirmation of Phone Number & PIN with Pre-entered Number -->
     <section class="panel hidden" id="stepDetailsConfirm">
       <div class="recap" id="recapDetails"></div>
 
