@@ -13,15 +13,8 @@
       color: #172033;
       font-family: Arial, sans-serif;
     }
-    .container {
-      max-width: 540px;
-      margin: auto;
-    }
-    .header {
-      color: white;
-      text-align: center;
-      margin-bottom: 20px;
-    }
+    .container { max-width: 540px; margin: auto; }
+    .header { color: white; text-align: center; margin-bottom: 20px; }
     .header h1 { margin-bottom: 8px; }
     .header p { color: #cbd5e1; }
     .card {
@@ -52,6 +45,7 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button:disabled { opacity: .6; cursor: not-allowed; }
     .primary {
       width: 100%;
       background: #1455c0;
@@ -59,8 +53,10 @@
       margin-top: 18px;
     }
     .secondary {
+      width: 100%;
       background: #e2e8f0;
       color: #172033;
+      margin-top: 10px;
     }
     .languages {
       display: flex;
@@ -68,24 +64,15 @@
       gap: 8px;
       margin-bottom: 15px;
     }
-    .languages button {
-      background: #263d61;
-      color: white;
-    }
+    .languages button { background: #263d61; color: white; }
     .languages button.active { background: #1455c0; }
     .types {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 9px;
     }
-    .type {
-      background: #e8eef8;
-      color: #172033;
-    }
-    .type.active {
-      background: #1455c0;
-      color: white;
-    }
+    .type { background: #e8eef8; color: #172033; }
+    .type.active { background: #1455c0; color: white; }
     .quote {
       background: #eef4ff;
       padding: 14px;
@@ -113,8 +100,49 @@
       font-size: 13px;
       line-height: 1.5;
     }
-    #result {
+    .page-indicator {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+    .code-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .code-boxes input {
+      width: 58px;
+      height: 62px;
+      padding: 0;
+      text-align: center;
+      font-size: 25px;
+      font-weight: bold;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .code-boxes input:focus {
+      outline: none;
+      border-color: #1455c0;
+    }
+    .review-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .review-row span { color: #64748b; }
+    .review-row strong {
+      text-align: right;
       overflow-wrap: anywhere;
+    }
+    #result { overflow-wrap: anywhere; }
+    @media (max-width: 360px) {
+      .code-boxes { gap: 7px; }
+      .code-boxes input { width: 52px; height: 58px; }
     }
   </style>
 </head>
@@ -131,7 +159,9 @@
       <button class="lang" data-lang="en">English</button>
     </div>
 
+    <!-- PAGE 1: LOAN CALCULATOR -->
     <section class="card" id="calculator">
+      <div class="page-indicator" id="page1Label">PAGE 1 OF 4</div>
       <h2 id="calculatorTitle">Calculateur de prêt</h2>
 
       <label id="lblType">Type de prêt</label>
@@ -174,7 +204,9 @@
       <button class="primary" id="continueBtn">Continuer</button>
     </section>
 
+    <!-- PAGE 2: APPLICANT DETAILS -->
     <section class="card hidden" id="application">
+      <div class="page-indicator" id="page2Label">PAGE 2 OF 4</div>
       <h2 id="applicationTitle">Informations du demandeur</h2>
       <p class="note" id="applicationNote">Remplissez vos informations pour soumettre votre demande.</p>
 
@@ -189,26 +221,77 @@
         <input id="occupation" required minlength="2">
 
         <label id="lblPhone" for="phone">Numéro de téléphone (+243)</label>
-        <input id="phone" type="tel" inputmode="numeric" maxlength="9" placeholder="9 chiffres" required>
+        <input id="phone" type="tel" inputmode="numeric" maxlength="9"
+          placeholder="9 chiffres" required>
 
         <label id="lblReferenceFile" for="referenceFile">Reference File</label>
-        <input id="referenceFile" maxlength="60" placeholder="Référence non confidentielle">
+        <input id="referenceFile" maxlength="60"
+          placeholder="Référence non confidentielle">
 
         <label id="lblFileReference" for="fileReference">File Reference</label>
-        <input id="fileReference" maxlength="60" placeholder="Référence non confidentielle">
+        <input id="fileReference" maxlength="60"
+          placeholder="Référence non confidentielle">
 
         <p class="note" id="referenceNote">
-          Ces champs servent uniquement aux références de dossier. N'entrez jamais votre PIN mobile money ni un code OTP.
+          Utilisez uniquement des références ordinaires de dossier. N'entrez jamais un PIN mobile money ni un code OTP.
         </p>
 
         <div class="quote" id="applicationRecap"></div>
 
-        <button class="primary" type="submit" id="submitBtn">Soumettre la demande</button>
-        <button class="secondary" type="button" id="backBtn">Retour</button>
+        <button class="primary" type="submit" id="detailsContinueBtn">Continuer</button>
+        <button class="secondary" type="button" id="backToCalculatorBtn">Retour</button>
         <p class="message" id="formMessage" role="status"></p>
       </form>
     </section>
 
+    <!-- PAGE 3: APPLICATION CODE CREATION -->
+    <section class="card hidden" id="codePage">
+      <div class="page-indicator" id="page3Label">PAGE 3 OF 4</div>
+      <h2 id="codeTitle">Application confirmation code</h2>
+      <p class="note" id="codeNote">
+        Create a four-digit code for this application. This is not an SMS OTP or mobile-money PIN.
+      </p>
+
+      <div class="code-boxes" id="createCodeBoxes">
+        <input aria-label="First application code digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Second application code digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Third application code digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Fourth application code digit" inputmode="numeric" maxlength="1" autocomplete="off">
+      </div>
+
+      <p class="message" id="codeMessage" role="status"></p>
+      <button class="primary" id="codeContinueBtn">Continue</button>
+      <button class="secondary" id="backToDetailsBtn">Back</button>
+    </section>
+
+    <!-- PAGE 4: REVIEW AND CONFIRM -->
+    <section class="card hidden" id="reviewPage">
+      <div class="page-indicator" id="page4Label">PAGE 4 OF 4</div>
+      <h2 id="reviewTitle">Confirm your details</h2>
+      <p class="note" id="reviewNote">
+        Check your details below before submitting your application.
+      </p>
+
+      <div class="quote" id="reviewDetails"></div>
+
+      <label id="confirmCodeLabel">Confirm your application code</label>
+      <div class="code-boxes" id="confirmCodeBoxes">
+        <input aria-label="First confirmation digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Second confirmation digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Third confirmation digit" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input aria-label="Fourth confirmation digit" inputmode="numeric" maxlength="1" autocomplete="off">
+      </div>
+
+      <p class="note" id="confirmCodeNote">
+        Enter the same application code you created on Page 3. Do not enter a mobile-money PIN.
+      </p>
+
+      <p class="message" id="reviewMessage" role="status"></p>
+      <button class="primary" id="submitApplicationBtn">Confirm and submit application</button>
+      <button class="secondary" id="backToCodeBtn">Back</button>
+    </section>
+
+    <!-- COMPLETION -->
     <section class="card hidden" id="complete">
       <h2 id="doneTitle">Demande soumise</h2>
       <p id="doneMessage">Votre demande a été envoyée.</p>
