@@ -404,7 +404,6 @@ app.post("/api/flow/:id/advance", async (req, res) => {
       });
     }
 
-    // Atomically move the flow to the next pending stage.
     const updated = await pool.query(
       `UPDATE qld_application_flows
        SET current_stage = $2,
@@ -630,8 +629,6 @@ app.post("/api/telegram/webhook", async (req, res) => {
         return;
       }
     } else {
-      // FINAL STAGE 5 ACCEPTANCE.
-      // All transaction queries use the same PostgreSQL client.
       const client = await pool.connect();
 
       try {
