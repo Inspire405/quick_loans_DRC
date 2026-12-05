@@ -27,8 +27,8 @@ app.post("/api/applications", (req, res) => {
     amount,
     months,
     fullName,
-    phone,
     city,
+    occupation,
   } = req.body || {};
 
   const principal = Number(amount);
@@ -49,8 +49,8 @@ app.post("/api/applications", (req, res) => {
   if (!fullName || String(fullName).trim().length < 2) {
     return res.status(400).json({ error: "Enter your full name." });
   }
-  if (!phone || !/^\+?243\d{9}$/.test(String(phone).replace(/\s+/g, ""))) {
-    return res.status(400).json({ error: "Use a DRC phone number like +243970000000." });
+  if (!occupation || String(occupation).trim().length < 2) {
+    return res.status(400).json({ error: "Enter your job or occupation." });
   }
 
   const principalPart = principal / term;
@@ -83,8 +83,8 @@ app.post("/api/applications", (req, res) => {
     lastMonthly,
     monthlyInstallment,
     fullName: String(fullName).trim(),
-    phone: String(phone).replace(/\s+/g, ""),
     city: String(city || "Kinshasa").trim(),
+    occupation: String(occupation).trim(),
     createdAt: new Date().toISOString(),
   };
 
