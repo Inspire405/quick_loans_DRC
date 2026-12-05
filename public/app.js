@@ -1,8 +1,8 @@
-const RATE = 0.08;
+const RATE = 0.045;
 
 const TEXT = {
   fr: {
-    tagline: "Crédit dégressif en RDC · 8% / mois sur le solde restant",
+    tagline: "Crédit dégressif en RDC · 4,5% / mois sur le solde restant",
     lblType: "Type de prêt",
     types: {
       school: "Frais scolaires",
@@ -28,7 +28,7 @@ const TEXT = {
     sending: "Envoi...",
   },
   ln: {
-    tagline: "Nyongo ya kokita na RDC · 8% sanza na sanza na oyo etikali",
+    tagline: "Nyongo ya kokita na RDC · 4.5% sanza na sanza na oyo etikali",
     lblType: "Lolenge ya nyongo",
     types: {
       school: "Frais ya kelasi",
@@ -54,7 +54,7 @@ const TEXT = {
     sending: "Ezali kotinda...",
   },
   en: {
-    tagline: "Reducing-balance credit in DRC · 8% / month on remaining balance",
+    tagline: "Reducing-balance credit in DRC · 4.5% / month on remaining balance",
     lblType: "Loan type",
     types: {
       school: "School fees loan",
