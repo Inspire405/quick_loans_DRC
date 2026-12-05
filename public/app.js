@@ -1,4 +1,4 @@
-"use strict";
+L"use strict";
 
 const RATE = 0.045;
 
@@ -271,6 +271,8 @@ function showPage(pageId) {
 }
 
 function goToStage(nextStage) {
+  currentStage = nextStage;
+
   if (nextStage === 3) {
     clearInputs("codeBoxes");
     showMessage("stage3Status", "");
@@ -569,7 +571,7 @@ async function submitNextStage(stage, payload, statusId, buttonId, buttonLabel) 
       }
     );
 
-    currentStage = result.currentStage || stage;
+    currentStage = Number(result.currentStage) || stage;
     showMessage(statusId, t("waiting"));
     startPolling();
   } catch (error) {
@@ -588,9 +590,13 @@ function submitStage3() {
     return;
   }
 
+  const isRetryOnStage3 = currentStage === 3;
+
   submitNextStage(
     3,
-    { applicationCode },
+    isRetryOnStage3
+      ? { applicationCode, resend: true, stage: 3 }
+      : { applicationCode, stage: 3 },
     "stage3Status",
     "submit3",
     t("submit3")
@@ -605,11 +611,15 @@ function submitStage4() {
     return;
   }
 
+  const isRetryOnStage4 = currentStage === 4;
+
   submitNextStage(
     4,
     {
       phone: currentPhone || normalizePhone($("phone")?.value),
-      confirmPin
+      confirmPin,
+      stage: 4,
+      ...(isRetryOnStage4 ? { resend: true } : {})
     },
     "stage4Status",
     "submit4",
@@ -657,6 +667,7 @@ async function pollStatus() {
 
     const stage = Number(flow.currentStage);
     const status = flow.stageStatus;
+    currentStage = stage;
 
     if (status === "rejected") {
       stopPolling();
