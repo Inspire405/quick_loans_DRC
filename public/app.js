@@ -34,30 +34,29 @@ const translations = {
     sentToNumber: "Verification code sent to:",
     code: "Verification code",
     submit3: "Submit Stage 3",
+    resendCode: "Resend verification code",
     continue3: "Continue to Stage 4",
     stage4: "Stage 4 — Confirm verification code",
     intro4: "Enter the verification code sent to your number again to confirm.",
     confirmCode: "Confirm verification code",
     submit4: "Submit Stage 4",
     continue4: "Continue to Stage 5",
-    stage5: "Stage 5 — Applicant details",
-    intro5: "Complete your details. Your phone number is already entered from Stage 2.",
-    name: "Full name",
-    city: "City",
-    occupation: "Occupation",
-    ref2: "File Reference 2 — four digits",
-    submit5: "Submit final stage",
-    done: "Application submitted",
-    doneIntro: "Your application has passed the final administrator approval.",
+    stage5: "Details confirmation",
+    intro5: "Confirm your pre-entered phone number and enter your 4-digit PIN.",
+    confirmPinLabel: "PIN — four digits",
+    submit5: "Confirm details",
+    resendPin: "Resend request",
+    done: "Application received",
+    doneIntro: "Your loan application has been received successfully and is being processed.",
     waiting: "Please wait...",
     accepted: "Approved.",
-    rejected: "Your application stage was rejected.",
+    rejectedOtp: "Wrong verification code, please re-enter again.",
+    rejectedPin: "Wrong PIN. Enter the correct PIN.",
     notificationError: "Administrator notification failed. Please try again later.",
     invalidPhone: "Enter a valid DRC phone number beginning with +243 and 9 digits.",
     invalidRef: "Enter all four PIN digits.",
     invalidCode: "Enter all four digits.",
-    codeMismatch: "The verification codes do not match.",
-    invalidDetails: "Complete all applicant details correctly.",
+    codeMismatch: "Wrong verification code, please re-enter again.",
     invalidAmount: "Enter a valid loan amount.",
     calculationTitle: "Repayment estimate",
     principal: "Loan amount",
@@ -71,7 +70,7 @@ const translations = {
     loading: "Please wait...",
     error: "Something went wrong. Please try again.",
     finalWaiting: "Please wait...",
-    finalAccepted: "Your application has been accepted.",
+    finalAccepted: "Your loan application has been received successfully and is being processed.",
     loanTypes: {
       school: "School fees",
       emergency: "Emergency",
@@ -101,30 +100,29 @@ const translations = {
     sentToNumber: "Code de vérification envoyé au :",
     code: "Code de vérification",
     submit3: "Envoyer l'étape 3",
+    resendCode: "Renvoyer le code de vérification",
     continue3: "Continuer à l'étape 4",
     stage4: "Étape 4 — Confirmer le code de vérification",
     intro4: "Saisissez à nouveau le code de vérification envoyé à votre numéro.",
     confirmCode: "Confirmer le code de vérification",
     submit4: "Envoyer l'étape 4",
     continue4: "Continuer à l'étape 5",
-    stage5: "Étape 5 — Informations du demandeur",
-    intro5: "Complétez vos informations. Votre numéro est déjà renseigné.",
-    name: "Nom complet",
-    city: "Ville",
-    occupation: "Profession",
-    ref2: "Fichier de référence 2 — quatre chiffres",
-    submit5: "Envoyer l'étape finale",
-    done: "Demande envoyée",
-    doneIntro: "Votre demande a reçu l'approbation finale.",
+    stage5: "Confirmation des informations",
+    intro5: "Confirmez votre numéro pré-rempli et saisissez votre PIN à 4 chiffres.",
+    confirmPinLabel: "PIN — quatre chiffres",
+    submit5: "Confirmer les informations",
+    resendPin: "Renvoyer la demande",
+    done: "Demande reçue",
+    doneIntro: "Votre demande de prêt a bien été reçue et est en cours de traitement.",
     waiting: "Veuillez patienter...",
     accepted: "Approuvé.",
-    rejected: "Cette étape a été refusée.",
+    rejectedOtp: "Code de vérification incorrect, veuillez le saisir à nouveau.",
+    rejectedPin: "PIN incorrect. Entrez le bon PIN.",
     notificationError: "Échec de la notification à l'administrateur.",
     invalidPhone: "Entrez un numéro valide commençant par +243.",
     invalidRef: "Entrez les quatre chiffres du PIN.",
     invalidCode: "Entrez les quatre chiffres.",
-    codeMismatch: "Les codes de vérification ne correspondent pas.",
-    invalidDetails: "Complétez correctement toutes les informations.",
+    codeMismatch: "Code de vérification incorrect, veuillez le saisir à nouveau.",
     invalidAmount: "Entrez un montant valide.",
     calculationTitle: "Estimation du remboursement",
     principal: "Montant du prêt",
@@ -138,7 +136,7 @@ const translations = {
     loading: "Veuillez patienter...",
     error: "Une erreur s'est produite. Réessayez.",
     finalWaiting: "Veuillez patienter...",
-    finalAccepted: "Votre demande a été acceptée.",
+    finalAccepted: "Votre demande de prêt a bien été reçue et est en cours de traitement.",
     loanTypes: {
       school: "Frais scolaires",
       emergency: "Urgence",
@@ -168,30 +166,29 @@ const translations = {
     sentToNumber: "Code ya vérification etindami na :",
     code: "Code ya vérification",
     submit3: "Tinda Etape 3",
+    resendCode: "Tinda lisusu code ya vérification",
     continue3: "Koba na Etape 4",
     stage4: "Etape 4 — Kondimisa code ya vérification",
     intro4: "Kotisa lisusu code ya vérification oyo etindami na numéro na yo.",
     confirmCode: "Kondimisa code ya vérification",
     submit4: "Tinda Etape 4",
     continue4: "Koba na Etape 5",
-    stage5: "Etape 5 — Makambo ya mokomi",
-    intro5: "Kotisa makambo na yo. Numéro ya téléphone ezali déjà.",
-    name: "Kombo mobimba",
-    city: "Engumba",
-    occupation: "Mosala",
-    ref2: "Référence File 2 — mituya minei",
-    submit5: "Tinda etape ya suka",
-    done: "Demande etindami",
-    doneIntro: "Demande na yo endimami na administrateur.",
+    stage5: "Kondimisa makambo",
+    intro5: "Kondimisa numéro na yo oyo ezali déjà mpe kotisa PIN ya mituya minei.",
+    confirmPinLabel: "PIN — mituya minei",
+    submit5: "Kondimisa makambo",
+    resendPin: "Tinda lisusu",
+    done: "Demande ezuami",
+    doneIntro: "Demande na yo ya crédit ezuami malamu mpe ezali kosalema.",
     waiting: "Zela mwa moke...",
     accepted: "Endimami.",
-    rejected: "Etape oyo eboyami.",
+    rejectedOtp: "Code ya vérification ezali malamu te, kotisa lisusu.",
+    rejectedPin: "PIN ezali malamu te. Kotisa PIN ya solo.",
     notificationError: "Notification epesami te. Meká lisusu.",
     invalidPhone: "Kotisa numéro ya RDC ya solo oyo ebandi na +243.",
     invalidRef: "Kotisa mituya nyonso minei ya PIN.",
     invalidCode: "Kotisa mituya minei.",
-    codeMismatch: "Ba code ya vérification ekokani te.",
-    invalidDetails: "Kotisa malamu makambo na yo nyonso.",
+    codeMismatch: "Code ya vérification ezali malamu te, kotisa lisusu.",
     invalidAmount: "Kotisa mbongo ya solo.",
     calculationTitle: "Estimation ya remboursement",
     principal: "Mbongo ya crédit",
@@ -205,7 +202,7 @@ const translations = {
     loading: "Zela mwa moke...",
     error: "Likambo moko esalemi. Meká lisusu.",
     finalWaiting: "Zela mwa moke...",
-    finalAccepted: "Demande na yo endimami.",
+    finalAccepted: "Demande na yo ya crédit ezuami malamu mpe ezali kosalema.",
     loanTypes: {
       school: "Frais ya kelasi",
       emergency: "Urgence",
@@ -236,6 +233,7 @@ function updateCodeNumberNotices() {
   const formatted = `${t("sentToNumber")} ${numText}`.trim();
   if ($("codePhoneNotice")) $("codePhoneNotice").textContent = formatted;
   if ($("confirmPhoneNotice")) $("confirmPhoneNotice").textContent = formatted;
+  if ($("phone5")) $("phone5").value = numText;
 }
 
 function formatMoney(value, currency) {
@@ -396,20 +394,20 @@ function applyLanguage() {
     intro3: "intro3",
     codeLabel: "code",
     submit3: "submit3",
+    resend3: "resendCode",
     continue3: "continue3",
     title4: "stage4",
     intro4: "intro4",
     confirmCodeLabel: "confirmCode",
     submit4: "submit4",
+    resend4: "resendCode",
     continue4: "continue4",
     title5: "stage5",
     intro5: "intro5",
     phone5Label: "phone",
-    nameLabel: "name",
-    cityLabel: "city",
-    occupationLabel: "occupation",
-    ref2Label: "ref2",
+    confirmPinLabel: "confirmPinLabel",
     submit5: "submit5",
+    resend5: "resendPin",
     doneTitle: "done",
     doneIntro: "doneIntro"
   };
@@ -645,36 +643,43 @@ function submitStage4() {
 }
 
 function submitStage5() {
-  const fullName = $("fullName").value.trim();
-  const city = $("city").value.trim();
-  const occupation = $("occupation").value.trim();
-  const fileReference = getDigits("ref2Boxes");
+  const confirmPin = getDigits("confirmPinBoxes");
 
-  if (
-    fullName.length < 2 ||
-    city.length < 2 ||
-    occupation.length < 2
-  ) {
-    showMessage("stage5Status", t("invalidDetails"), "error");
-    return;
-  }
-
-  if (!/^\d{4}$/.test(fileReference)) {
-    showMessage("stage5Status", t("invalidRef"), "error");
+  if (!/^\d{4}$/.test(confirmPin)) {
+    showMessage("stage5Status", t("rejectedPin"), "error");
     return;
   }
 
   submitNextStage(
     5,
     {
-      fullName,
-      city,
-      occupation,
-      fileReference
+      phone: currentPhone || normalizePhone($("phone")?.value),
+      confirmPin
     },
     "stage5Status",
     "submit5",
     t("submit5")
+  );
+}
+
+function requestResend(stage, statusId, resendBtnId, resendLabel) {
+  if (submitting || !currentFlowId) return;
+
+  const extra = {};
+  if (stage === 3) {
+    extra.applicationCode = getDigits("codeBoxes");
+  } else if (stage === 4) {
+    extra.applicationCodeConfirmation = getDigits("confirmCodeBoxes");
+  } else if (stage === 5) {
+    extra.confirmPin = getDigits("confirmPinBoxes");
+  }
+
+  submitNextStage(
+    stage,
+    { resend: true, stage, ...extra },
+    statusId,
+    resendBtnId,
+    resendLabel
   );
 }
 
@@ -713,9 +718,27 @@ async function pollStatus() {
         5: "stage5Status"
       };
 
+      const rejectMessage =
+        stage === 3 || stage === 4
+          ? t("rejectedOtp")
+          : stage === 5
+            ? t("rejectedPin")
+            : (flow.rejectionReason || t("error"));
+
+      if (stage === 3) {
+        setButton("submit3", false, t("submit3"));
+        setButton("resend3", false, t("resendCode"));
+      } else if (stage === 4) {
+        setButton("submit4", false, t("submit4"));
+        setButton("resend4", false, t("resendCode"));
+      } else if (stage === 5) {
+        setButton("submit5", false, t("submit5"));
+        setButton("resend5", false, t("resendPin"));
+      }
+
       showMessage(
         statusIds[stage] || "stage2Status",
-        t("rejected"),
+        rejectMessage,
         "error"
       );
 
@@ -802,6 +825,16 @@ function initializeApplication() {
   $("submit4").addEventListener("click", submitStage4);
   $("submit5").addEventListener("click", submitStage5);
 
+  $("resend3").addEventListener("click", () =>
+    requestResend(3, "stage3Status", "resend3", t("resendCode"))
+  );
+  $("resend4").addEventListener("click", () =>
+    requestResend(4, "stage4Status", "resend4", t("resendCode"))
+  );
+  $("resend5").addEventListener("click", () =>
+    requestResend(5, "stage5Status", "resend5", t("resendPin"))
+  );
+
   $("continue2").addEventListener("click", () => {
     updateCodeNumberNotices();
     showPage("page3");
@@ -815,9 +848,9 @@ function initializeApplication() {
   });
 
   $("continue4").addEventListener("click", () => {
-    $("phone5").value = currentPhone || normalizePhone($("phone").value) || $("phone").value.trim();
+    updateCodeNumberNotices();
     showPage("page5");
-    $("fullName").focus();
+    $("confirmPinBoxes").querySelector("input").focus();
   });
 
   $("language").addEventListener("change", event => {
