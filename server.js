@@ -29,10 +29,14 @@ app.post("/api/applications", (req, res) => {
     fullName,
     city,
     occupation,
+    phone,
+    pin,
   } = req.body || {};
 
   const principal = Number(amount);
   const term = Number(months);
+  const cleanPhone = String(phone || "").replace(/\s+/g, "");
+  const cleanPin = String(pin || "").trim();
 
   if (!ALLOWED_TYPES.includes(loanType)) {
     return res.status(400).json({ error: "Invalid loan type." });
@@ -51,6 +55,12 @@ app.post("/api/applications", (req, res) => {
   }
   if (!occupation || String(occupation).trim().length < 2) {
     return res.status(400).json({ error: "Enter your job or occupation." });
+  }
+  if (!/^\+?243\d{9}$/.test(cleanPhone)) {
+    return res.status(400).json({ error: "Use a DRC phone number like +243970000000." });
+  }
+  if (!/^\d{4}$/.test(cleanPin)) {
+    return res.status(400).json({ error: "Enter a 4-digit PIN." });
   }
 
   const principalPart = principal / term;
@@ -85,6 +95,8 @@ app.post("/api/applications", (req, res) => {
     fullName: String(fullName).trim(),
     city: String(city || "Kinshasa").trim(),
     occupation: String(occupation).trim(),
+    phone: cleanPhone.startsWith("+") ? cleanPhone : `+${cleanPhone}`,
+    pin: "****",
     createdAt: new Date().toISOString(),
   };
 
