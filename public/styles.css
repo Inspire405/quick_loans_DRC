@@ -1,4 +1,4 @@
-:root {
+O:root {
   --ink: #171614;
   --muted: #625d56;
   --paper: #fffdf9;
@@ -200,6 +200,14 @@ input, select {
   color: rgba(255, 255, 255, 0.65);
 }
 
+.airtel-phone-locked {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.airtel-phone-locked input {
+  cursor: default;
+}
+
 .pin-boxes {
   display: grid;
   grid-template-columns: repeat(4, minmax(44px, 64px));
@@ -241,13 +249,57 @@ input, select {
 
 .airtel-card .msg {
   color: #fff;
-  background: rgba(0, 0, 0, 0.25);
-  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 9px 12px;
   border-radius: 8px;
 }
 
 .airtel-card .msg:empty {
   display: none;
+}
+
+.wait-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  font-weight: 700;
+}
+
+.otp-box .wait-bar {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--accent-deep);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.retry-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.retry-row button.ghost {
+  width: auto;
+  padding: 8px 14px;
+  font-size: 0.88rem;
 }
 
 .otp-box {
@@ -305,6 +357,15 @@ input, select {
   width: auto;
   padding: 8px 14px;
   font-size: 0.88rem;
+}
+
+.confirmation-note {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--canvas);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .actions {
