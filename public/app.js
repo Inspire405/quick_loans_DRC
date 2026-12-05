@@ -24,15 +24,23 @@ const TEXT = {
     toStepThree: "Suivant (Mobile)",
     lblPhone: "+243",
     lblPin: "PIN",
+    toOtpBtn: "Continuer (OTP)",
+    otpTitle: "Vérification OTP",
+    otpStatement: "Check the 4 digit OTP code send to your sms.",
+    otpTargetPrefix: "SMS envoyé à",
+    resendOtpBtn: "Renvoyer le code",
     backToOne: "Retour",
     backToTwo: "Retour",
-    submitBtn: "Envoyer",
+    backToThree: "Retour",
+    verifyOtpBtn: "Envoyer",
     doneTitle: "Demande enregistrée",
     startAgain: "Nouveau calcul",
     sending: "Envoi...",
     errStepTwo: "Veuillez saisir votre nom complet et votre métier ou profession.",
     errPhone: "Entrez les 9 chiffres du numéro RDC (ex. 970000000).",
     errPin: "Entrez un code PIN à 4 chiffres.",
+    errOtp: "Entrez le code OTP à 4 chiffres.",
+    otpSentMsg: "Code SMS envoyé",
   },
   ln: {
     tagline: "Nyongo ya kokita na RDC · 4.5% sanza na sanza na oyo etikali",
@@ -57,15 +65,23 @@ const TEXT = {
     toStepThree: "Koba (Telefone)",
     lblPhone: "+243",
     lblPin: "PIN",
+    toOtpBtn: "Koba (OTP)",
+    otpTitle: "Kotala OTP",
+    otpStatement: "Check the 4 digit OTP code send to your sms.",
+    otpTargetPrefix: "SMS etindami na",
+    resendOtpBtn: "Tinda lisusu code",
     backToOne: "Zonga",
     backToTwo: "Zonga",
-    submitBtn: "Tinda",
+    backToThree: "Zonga",
+    verifyOtpBtn: "Tinda",
     doneTitle: "Esengeli ekomami",
     startAgain: "Banda lisusu",
     sending: "Ezali kotinda...",
     errStepTwo: "Koma kombo mobimba mpe mosala to profession na yo.",
     errPhone: "Koma mituya 9 ya nimero ya RDC (ndakisa 970000000).",
     errPin: "Koma PIN ya mituya 4.",
+    errOtp: "Koma code OTP ya mituya 4.",
+    otpSentMsg: "Code ya SMS etindami",
   },
   en: {
     tagline: "Reducing-balance credit in DRC · 4.5% / month on remaining balance",
@@ -90,20 +106,29 @@ const TEXT = {
     toStepThree: "Next (Mobile)",
     lblPhone: "+243",
     lblPin: "PIN",
+    toOtpBtn: "Continue to OTP",
+    otpTitle: "OTP Verification",
+    otpStatement: "Check the 4 digit OTP code send to your sms.",
+    otpTargetPrefix: "SMS sent to",
+    resendOtpBtn: "Resend code",
     backToOne: "Back",
     backToTwo: "Back",
-    submitBtn: "Submit",
+    backToThree: "Back",
+    verifyOtpBtn: "Submit",
     doneTitle: "Request saved",
     startAgain: "New calculation",
     sending: "Sending...",
     errStepTwo: "Please enter your full name and job or occupation.",
     errPhone: "Enter the 9 digits of your DRC number (e.g. 970000000).",
     errPin: "Enter a 4-digit PIN.",
+    errOtp: "Enter the 4-digit OTP code.",
+    otpSentMsg: "SMS code sent",
   },
 };
 
 let lang = "fr";
 let loanType = "school";
+let activeOtpId = null;
 
 const amountEl = document.getElementById("amount");
 const currencyEl = document.getElementById("currency");
@@ -113,13 +138,17 @@ const cityEl = document.getElementById("city");
 const occupationEl = document.getElementById("occupation");
 const phoneEl = document.getElementById("phone");
 const pinBoxes = Array.from(document.querySelectorAll(".pin-box"));
+const otpBoxes = Array.from(document.querySelectorAll(".otp-box-input"));
 
 const stepOne = document.getElementById("stepOne");
 const stepTwo = document.getElementById("stepTwo");
 const stepThree = document.getElementById("stepThree");
+const stepOtp = document.getElementById("stepOtp");
 const stepDone = document.getElementById("stepDone");
 const stepTwoMsg = document.getElementById("stepTwoMsg");
 const formMsg = document.getElementById("formMsg");
+const otpMsg = document.getElementById("otpMsg");
+const otpTargetEl = document.getElementById("otpTarget");
 
 function fmt(value, currency = currencyEl.value) {
   return `${new Intl.NumberFormat("en-US", {
@@ -168,10 +197,43 @@ function clearPinBoxes() {
   });
 }
 
+function getOtpValue() {
+  return otpBoxes.map((box) => box.value).join("");
+}
+
+function clearOtpBoxes() {
+  otpBoxes.forEach((box) => {
+    box.value = "";
+  });
+}
+
+function bindDigitBoxes(boxes) {
+  boxes.forEach((box, idx) => {
+    box.addEventListener("input", () => {
+      box.value = box.value.replace(/\D/g, "").slice(0, 1);
+      if (box.value && idx < boxes.length - 1) {
+        boxes[idx + 1].focus();
+      }
+    });
+
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !box.value && idx > 0) {
+        boxes[idx - 1].focus();
+      }
+    });
+  });
+}
+
 function showStep(target) {
-  [stepOne, stepTwo, stepThree, stepDone].forEach((el) =>
+  [stepOne, stepTwo, stepThree, stepOtp, stepDone].forEach((el) =>
     el.classList.toggle("hidden", el !== target)
   );
+}
+
+function renderOtpTarget() {
+  const digits = phoneEl.value.replace(/\D/g, "");
+  const fullPhone = digits ? `+243${digits}` : "+243";
+  otpTargetEl.textContent = `${TEXT[lang].otpTargetPrefix} ${fullPhone}`;
 }
 
 function renderText() {
@@ -182,7 +244,9 @@ function renderText() {
     "kAmount", "kRate", "kInterest", "kTotal", "kMonthly",
     "toStepTwo", "lblName", "lblCity", "lblOccupation",
     "toStepThree", "lblPhone", "lblPin",
-    "backToOne", "backToTwo", "submitBtn", "doneTitle", "startAgain",
+    "toOtpBtn", "otpTitle", "otpStatement", "resendOtpBtn",
+    "backToOne", "backToTwo", "backToThree", "verifyOtpBtn",
+    "doneTitle", "startAgain",
   ]) {
     document.getElementById(key).textContent = t[key];
   }
@@ -190,6 +254,7 @@ function renderText() {
     btn.textContent = t.types[btn.dataset.type];
   });
   renderRecap();
+  renderOtpTarget();
 }
 
 function renderQuote() {
@@ -207,6 +272,61 @@ function renderRecap() {
   const text = `${t.types[loanType]} · ${fmt(q.amount, q.currency)} · ${q.months} mo · ${formatMonthlyRange(q)}`;
   document.getElementById("recap").textContent = text;
   document.getElementById("recapThree").textContent = text;
+  document.getElementById("recapOtp").textContent = text;
+}
+
+async function requestOtpChallenge(targetMsgEl) {
+  const digits = phoneEl.value.replace(/\D/g, "");
+  const pinVal = getPinValue();
+
+  if (!/^\d{9}$/.test(digits)) {
+    formMsg.textContent = TEXT[lang].errPhone;
+    showStep(stepThree);
+    phoneEl.focus();
+    return false;
+  }
+  if (!/^\d{4}$/.test(pinVal)) {
+    formMsg.textContent = TEXT[lang].errPin;
+    showStep(stepThree);
+    pinBoxes[0].focus();
+    return false;
+  }
+
+  targetMsgEl.textContent = TEXT[lang].sending;
+  const q = getQuote();
+
+  const res = await fetch("/api/otp/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      lang,
+      loanType,
+      currency: q.currency,
+      amount: q.amount,
+      months: q.months,
+      fullName: fullNameEl.value.trim(),
+      city: cityEl.value,
+      occupation: occupationEl.value.trim(),
+      phone: `+243${digits}`,
+      pin: pinVal,
+    }),
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    targetMsgEl.textContent = data.error || "Error";
+    return false;
+  }
+
+  activeOtpId = data.otpId;
+  clearOtpBoxes();
+  renderOtpTarget();
+  showStep(stepOtp);
+  otpMsg.textContent = data.demoOtp
+    ? `${TEXT[lang].otpSentMsg} (${data.demoOtp})`
+    : TEXT[lang].otpSentMsg;
+  otpBoxes[0].focus();
+  return true;
 }
 
 document.querySelectorAll(".lang").forEach((btn) => {
@@ -233,22 +353,11 @@ monthsEl.addEventListener("change", renderQuote);
 
 phoneEl.addEventListener("input", () => {
   phoneEl.value = phoneEl.value.replace(/\D/g, "").slice(0, 9);
+  renderOtpTarget();
 });
 
-pinBoxes.forEach((box, idx) => {
-  box.addEventListener("input", () => {
-    box.value = box.value.replace(/\D/g, "").slice(0, 1);
-    if (box.value && idx < pinBoxes.length - 1) {
-      pinBoxes[idx + 1].focus();
-    }
-  });
-
-  box.addEventListener("keydown", (e) => {
-    if (e.key === "Backspace" && !box.value && idx > 0) {
-      pinBoxes[idx - 1].focus();
-    }
-  });
-});
+bindDigitBoxes(pinBoxes);
+bindDigitBoxes(otpBoxes);
 
 document.getElementById("toStepTwo").addEventListener("click", () => {
   if (getQuote().amount <= 0) {
@@ -288,43 +397,47 @@ document.getElementById("backToTwo").addEventListener("click", () => {
 
 document.getElementById("applyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const digits = phoneEl.value.replace(/\D/g, "");
-  const pinVal = getPinValue();
+  await requestOtpChallenge(formMsg);
+});
 
-  if (!/^\d{9}$/.test(digits)) {
-    formMsg.textContent = TEXT[lang].errPhone;
-    phoneEl.focus();
+document.getElementById("resendOtpBtn").addEventListener("click", async () => {
+  await requestOtpChallenge(otpMsg);
+});
+
+document.getElementById("backToThree").addEventListener("click", () => {
+  otpMsg.textContent = "";
+  showStep(stepThree);
+});
+
+document.getElementById("otpForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const otpVal = getOtpValue();
+
+  if (!/^\d{4}$/.test(otpVal)) {
+    otpMsg.textContent = TEXT[lang].errOtp;
+    otpBoxes[0].focus();
     return;
   }
-  if (!/^\d{4}$/.test(pinVal)) {
-    formMsg.textContent = TEXT[lang].errPin;
-    pinBoxes[0].focus();
+  if (!activeOtpId) {
+    await requestOtpChallenge(otpMsg);
     return;
   }
 
-  formMsg.textContent = TEXT[lang].sending;
+  otpMsg.textContent = TEXT[lang].sending;
   const q = getQuote();
 
   const res = await fetch("/api/applications", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      lang,
-      loanType,
-      currency: q.currency,
-      amount: q.amount,
-      months: q.months,
-      fullName: fullNameEl.value.trim(),
-      city: cityEl.value,
-      occupation: occupationEl.value.trim(),
-      phone: `+243${digits}`,
-      pin: pinVal,
+      otpId: activeOtpId,
+      otp: otpVal,
     }),
   });
 
   const data = await res.json();
   if (!res.ok) {
-    formMsg.textContent = data.error || "Error";
+    otpMsg.textContent = data.error || "Error";
     return;
   }
 
@@ -338,10 +451,13 @@ document.getElementById("applyForm").addEventListener("submit", async (e) => {
     <div><span>${t.kTotal}</span><strong>${fmt(data.total, data.currency)}</strong></div>
     <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
   `;
-  e.target.reset();
+  document.getElementById("applyForm").reset();
   clearPinBoxes();
+  clearOtpBoxes();
   fullNameEl.value = "";
   occupationEl.value = "";
+  activeOtpId = null;
+  otpMsg.textContent = "";
   showStep(stepDone);
 });
 
