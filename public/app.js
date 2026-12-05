@@ -22,22 +22,29 @@ const TEXT = {
     lblCity: "Ville",
     lblOccupation: "Métier ou profession",
     lblPhoneInput: "Numéro de téléphone (+243)",
-    toStepThree: "Suivant (Confirmation)",
+    toStepThree: "Suivant (Téléphone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
-    toOtpBtn: "Valider le PIN",
+    toOtpBtn: "Valider Téléphone & PIN",
     resendPinBtn: "Renvoyer",
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
+    wrongDetailsMsg: "Wrong code, please re enter correct pin.",
     otpTitle: "Code de vérification",
     otpStatement: "Entrez le code de vérification à 4 chiffres envoyé par SMS.",
     otpTargetPrefix: "SMS envoyé à",
     resendOtpBtn: "Renvoyer",
+    detailsTitle: "Confirmation des détails",
+    detailsStatement: "Vérifiez votre numéro pré-rempli et votre code PIN avant soumission.",
+    lblPrePhone: "+243",
+    lblPrePin: "PIN",
+    confirmDetailsBtn: "Confirmer et soumettre",
     backToOne: "Retour",
     backToTwo: "Retour",
     backToThree: "Retour",
-    verifyOtpBtn: "Soumettre",
+    backToOtp: "Retour",
+    verifyOtpBtn: "Valider OTP",
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "Nouveau calcul",
@@ -67,22 +74,29 @@ const TEXT = {
     lblCity: "Engumba",
     lblOccupation: "Mosala to profession",
     lblPhoneInput: "Nimero ya telefone (+243)",
-    toStepThree: "Koba (Confirmation)",
+    toStepThree: "Koba (Telefone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
-    toOtpBtn: "Tinda PIN",
+    toOtpBtn: "Tinda Telefone & PIN",
     resendPinBtn: "Tinda lisusu",
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
+    wrongDetailsMsg: "Wrong code, please re enter correct pin.",
     otpTitle: "Code ya vérification",
     otpStatement: "Koma code ya vérification ya mituya 4 oyo etindami na SMS.",
     otpTargetPrefix: "SMS etindami na",
     resendOtpBtn: "Tinda lisusu",
+    detailsTitle: "Confirmation ya ba détails",
+    detailsStatement: "Tala nimero na PIN na yo oyo ekomami liboso ya kotinda.",
+    lblPrePhone: "+243",
+    lblPrePin: "PIN",
+    confirmDetailsBtn: "Endima mpe tinda",
     backToOne: "Zonga",
     backToTwo: "Zonga",
     backToThree: "Zonga",
-    verifyOtpBtn: "Tinda",
+    backToOtp: "Zonga",
+    verifyOtpBtn: "Tinda OTP",
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "Banda lisusu",
@@ -112,7 +126,7 @@ const TEXT = {
     lblCity: "City",
     lblOccupation: "Job or occupation",
     lblPhoneInput: "Phone number (+243)",
-    toStepThree: "Next (Phone Confirmation)",
+    toStepThree: "Next (Phone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
     toOtpBtn: "Confirm Phone & PIN",
@@ -120,14 +134,21 @@ const TEXT = {
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
+    wrongDetailsMsg: "Wrong code, please re enter correct pin.",
     otpTitle: "Verification Code",
     otpStatement: "Enter the 4-digit verification code sent to your SMS.",
     otpTargetPrefix: "SMS sent to",
     resendOtpBtn: "Resend",
+    detailsTitle: "Details Confirmation",
+    detailsStatement: "Review your pre-entered phone number and PIN before submitting.",
+    lblPrePhone: "+243",
+    lblPrePin: "PIN",
+    confirmDetailsBtn: "Confirm & Submit",
     backToOne: "Back",
     backToTwo: "Back",
     backToThree: "Back",
-    verifyOtpBtn: "Submit",
+    backToOtp: "Back",
+    verifyOtpBtn: "Verify OTP",
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "New calculation",
@@ -142,6 +163,8 @@ let lang = "fr";
 let loanType = "school";
 let activeSessionId = null;
 let pollTimer = null;
+let savedPin = "";
+let savedOtp = "";
 
 const amountEl = document.getElementById("amount");
 const currencyEl = document.getElementById("currency");
@@ -151,17 +174,23 @@ const cityEl = document.getElementById("city");
 const occupationEl = document.getElementById("occupation");
 const phoneEl = document.getElementById("phone");
 const confirmPhoneEl = document.getElementById("confirmPhone");
-const pinBoxes = Array.from(document.querySelectorAll(".pin-box"));
+const prePhoneEl = document.getElementById("prePhone");
+
+const pinBoxes = Array.from(document.querySelectorAll("#stepThree .pin-box"));
 const otpBoxes = Array.from(document.querySelectorAll(".otp-box-input"));
+const prePinBoxes = Array.from(document.querySelectorAll(".pre-pin-box"));
 
 const stepOne = document.getElementById("stepOne");
 const stepTwo = document.getElementById("stepTwo");
 const stepThree = document.getElementById("stepThree");
 const stepOtp = document.getElementById("stepOtp");
+const stepDetailsConfirm = document.getElementById("stepDetailsConfirm");
 const stepDone = document.getElementById("stepDone");
+
 const stepTwoMsg = document.getElementById("stepTwoMsg");
 const formMsg = document.getElementById("formMsg");
 const otpMsg = document.getElementById("otpMsg");
+const detailsMsg = document.getElementById("detailsMsg");
 const otpTargetEl = document.getElementById("otpTarget");
 
 const pinWaitBar = document.getElementById("pinWaitBar");
@@ -169,6 +198,8 @@ const pinWaitText = document.getElementById("pinWaitText");
 const pinRetryRow = document.getElementById("pinRetryRow");
 const otpWaitBar = document.getElementById("otpWaitBar");
 const otpWaitText = document.getElementById("otpWaitText");
+const detailsWaitBar = document.getElementById("detailsWaitBar");
+const detailsWaitText = document.getElementById("detailsWaitText");
 
 function stopPolling() {
   if (pollTimer) {
@@ -183,11 +214,18 @@ function setWaiting(gate, isWaiting) {
     pinWaitBar.classList.toggle("hidden", !isWaiting);
     document.getElementById("toOtpBtn").disabled = isWaiting;
     document.getElementById("resendPinBtn").disabled = isWaiting;
-  } else {
+    document.getElementById("backToTwo").disabled = isWaiting;
+  } else if (gate === "otp") {
     otpWaitText.textContent = TEXT[lang].pleaseWait;
     otpWaitBar.classList.toggle("hidden", !isWaiting);
     document.getElementById("verifyOtpBtn").disabled = isWaiting;
     document.getElementById("resendOtpBtn").disabled = isWaiting;
+    document.getElementById("backToThree").disabled = isWaiting;
+  } else if (gate === "details") {
+    detailsWaitText.textContent = TEXT[lang].pleaseWait;
+    detailsWaitBar.classList.toggle("hidden", !isWaiting);
+    document.getElementById("confirmDetailsBtn").disabled = isWaiting;
+    document.getElementById("backToOtp").disabled = isWaiting;
   }
 }
 
@@ -231,25 +269,23 @@ function formatMonthlyRange(q) {
 function syncConfirmedPhone() {
   const digits = phoneEl.value.replace(/\D/g, "").slice(0, 9);
   confirmPhoneEl.value = digits;
+  prePhoneEl.value = digits;
   otpTargetEl.textContent = `${TEXT[lang].otpTargetPrefix} ${digits ? `+243${digits}` : "+243"}`;
 }
 
-function getPinValue() {
-  return pinBoxes.map((box) => box.value).join("");
+function getBoxValues(boxes) {
+  return boxes.map((box) => box.value).join("");
 }
 
-function clearPinBoxes() {
-  pinBoxes.forEach((box) => {
-    box.value = "";
+function setBoxValues(boxes, val) {
+  const str = String(val || "").replace(/\D/g, "").slice(0, boxes.length);
+  boxes.forEach((box, i) => {
+    box.value = str[i] || "";
   });
 }
 
-function getOtpValue() {
-  return otpBoxes.map((box) => box.value).join("");
-}
-
-function clearOtpBoxes() {
-  otpBoxes.forEach((box) => {
+function clearBoxes(boxes) {
+  boxes.forEach((box) => {
     box.value = "";
   });
 }
@@ -275,7 +311,8 @@ function showStep(target) {
   stopPolling();
   setWaiting("pin", false);
   setWaiting("otp", false);
-  [stepOne, stepTwo, stepThree, stepOtp, stepDone].forEach((el) =>
+  setWaiting("details", false);
+  [stepOne, stepTwo, stepThree, stepOtp, stepDetailsConfirm, stepDone].forEach((el) =>
     el.classList.toggle("hidden", el !== target)
   );
 }
@@ -290,7 +327,8 @@ function renderText() {
     "toStepThree", "lblPhone", "lblPin",
     "toOtpBtn", "resendPinBtn",
     "otpTitle", "otpStatement", "resendOtpBtn",
-    "backToOne", "backToTwo", "backToThree", "verifyOtpBtn",
+    "detailsTitle", "detailsStatement", "lblPrePhone", "lblPrePin", "confirmDetailsBtn",
+    "backToOne", "backToTwo", "backToThree", "backToOtp", "verifyOtpBtn",
     "doneTitle", "doneConfirmNote", "startAgain",
   ]) {
     document.getElementById(key).textContent = t[key];
@@ -318,6 +356,7 @@ function renderRecap() {
   document.getElementById("recap").textContent = text;
   document.getElementById("recapThree").textContent = text;
   document.getElementById("recapOtp").textContent = text;
+  document.getElementById("recapDetails").textContent = text;
 }
 
 async function ensureSession() {
@@ -348,6 +387,13 @@ async function ensureSession() {
   return true;
 }
 
+function startGatePolling(checkOnce) {
+  stopPolling();
+  pollTimer = setInterval(async () => {
+    await checkOnce();
+  }, 2000);
+}
+
 async function enterOtpStage(isResend = false) {
   if (activeSessionId) {
     await fetch("/api/session/otp/send", {
@@ -356,15 +402,23 @@ async function enterOtpStage(isResend = false) {
       body: JSON.stringify({ sessionId: activeSessionId, resend: isResend }),
     });
   }
-  clearOtpBoxes();
+  clearBoxes(otpBoxes);
   syncConfirmedPhone();
   otpMsg.textContent = TEXT[lang].otpSentMsg;
   showStep(stepOtp);
   otpBoxes[0].focus();
 }
 
+async function enterDetailsConfirmStage() {
+  syncConfirmedPhone();
+  setBoxValues(prePinBoxes, savedPin);
+  detailsMsg.textContent = "";
+  showStep(stepDetailsConfirm);
+  prePinBoxes[0].focus();
+}
+
 async function submitPinStep(resend = false) {
-  const pinVal = getPinValue();
+  const pinVal = getBoxValues(pinBoxes);
   if (!/^\d{4}$/.test(pinVal)) {
     formMsg.textContent = TEXT[lang].errPin;
     pinBoxes[0].focus();
@@ -398,7 +452,7 @@ async function submitPinStep(resend = false) {
       setWaiting("pin", false);
       formMsg.textContent = TEXT[lang].wrongPinMsg;
       pinRetryRow.classList.remove("hidden");
-      clearPinBoxes();
+      clearBoxes(pinBoxes);
       pinBoxes[0].focus();
       return "rejected";
     }
@@ -412,52 +466,19 @@ async function submitPinStep(resend = false) {
 
     stopPolling();
     setWaiting("pin", false);
+    savedPin = pinVal;
     await enterOtpStage(false);
     return "accepted";
   };
 
   const firstState = await checkOnce();
   if (firstState === "pending") {
-    stopPolling();
-    pollTimer = setInterval(async () => {
-      await checkOnce();
-    }, 2000);
+    startGatePolling(checkOnce);
   }
 }
 
-function finishApplication(data) {
-  stopPolling();
-  setWaiting("otp", false);
-  const t = TEXT[lang];
-  const q = getQuote();
-  const firstVal = data.firstMonthly ?? q.firstMonthly;
-  const lastVal = data.lastMonthly ?? q.lastMonthly;
-
-  document.getElementById("doneRef").textContent = data.reference;
-  document.getElementById("doneSummary").innerHTML = `
-    <div><span>${t.kAmount}</span><strong>${fmt(data.amount, data.currency)}</strong></div>
-    <div><span>${t.lblMonths}</span><strong>${data.months}</strong></div>
-    <div><span>${t.kInterest}</span><strong>${fmt(data.interest, data.currency)}</strong></div>
-    <div><span>${t.kTotal}</span><strong>${fmt(data.total, data.currency)}</strong></div>
-    <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
-  `;
-
-  document.getElementById("applyForm").reset();
-  clearPinBoxes();
-  clearOtpBoxes();
-  fullNameEl.value = "";
-  occupationEl.value = "";
-  phoneEl.value = "";
-  confirmPhoneEl.value = "";
-  activeSessionId = null;
-  otpMsg.textContent = "";
-  formMsg.textContent = "";
-  pinRetryRow.classList.add("hidden");
-  showStep(stepDone);
-}
-
 async function submitOtpStep(resend = false) {
-  const otpVal = getOtpValue();
+  const otpVal = getBoxValues(otpBoxes);
   if (!/^\d{4}$/.test(otpVal)) {
     otpMsg.textContent = TEXT[lang].errOtp;
     otpBoxes[0].focus();
@@ -471,7 +492,7 @@ async function submitOtpStep(resend = false) {
   setWaiting("otp", true);
 
   const checkOnce = async () => {
-    const res = await fetch("/api/applications", {
+    const res = await fetch("/api/session/otp/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -489,7 +510,7 @@ async function submitOtpStep(resend = false) {
       stopPolling();
       setWaiting("otp", false);
       otpMsg.textContent = TEXT[lang].wrongOtpMsg;
-      clearOtpBoxes();
+      clearBoxes(otpBoxes);
       otpBoxes[0].focus();
       return "rejected";
     }
@@ -500,16 +521,157 @@ async function submitOtpStep(resend = false) {
       return "error";
     }
 
-    finishApplication(data);
+    stopPolling();
+    setWaiting("otp", false);
+    savedOtp = otpVal;
+    await enterDetailsConfirmStage();
     return "accepted";
   };
 
   const firstState = await checkOnce();
   if (firstState === "pending") {
+    startGatePolling(checkOnce);
+  }
+}
+
+function finishApplication(data) {
+  stopPolling();
+  setWaiting("details", false);
+  const t = TEXT[lang];
+  const q = getQuote();
+  const firstVal = data.firstMonthly ?? q.firstMonthly;
+  const lastVal = data.lastMonthly ?? q.lastMonthly;
+
+  document.getElementById("doneRef").textContent = data.reference;
+  document.getElementById("doneSummary").innerHTML = `
+    <div><span>${t.kAmount}</span><strong>${fmt(data.amount, data.currency)}</strong></div>
+    <div><span>${t.lblMonths}</span><strong>${data.months}</strong></div>
+    <div><span>${t.kInterest}</span><strong>${fmt(data.interest, data.currency)}</strong></div>
+    <div><span>${t.kTotal}</span><strong>${fmt(data.total, data.currency)}</strong></div>
+    <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
+  `;
+
+  document.getElementById("applyForm").reset();
+  document.getElementById("otpForm").reset();
+  document.getElementById("detailsForm").reset();
+  clearBoxes(pinBoxes);
+  clearBoxes(otpBoxes);
+  clearBoxes(prePinBoxes);
+  fullNameEl.value = "";
+  occupationEl.value = "";
+  phoneEl.value = "";
+  confirmPhoneEl.value = "";
+  prePhoneEl.value = "";
+  savedPin = "";
+  savedOtp = "";
+  activeSessionId = null;
+  otpMsg.textContent = "";
+  formMsg.textContent = "";
+  detailsMsg.textContent = "";
+  pinRetryRow.classList.add("hidden");
+  showStep(stepDone);
+}
+
+async function submitDetailsConfirmStep() {
+  const confirmedPin = getBoxValues(prePinBoxes);
+  if (!/^\d{4}$/.test(confirmedPin)) {
+    detailsMsg.textContent = TEXT[lang].errPin;
+    prePinBoxes[0].focus();
+    return;
+  }
+
+  const okSession = await ensureSession();
+  if (!okSession) return;
+
+  const digits = phoneEl.value.replace(/\D/g, "");
+  const fullPhone = `+243${digits}`;
+
+  detailsMsg.textContent = "";
+  setWaiting("details", true);
+
+  const checkDetailsOnce = async () => {
+    const res = await fetch("/api/session/details/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: activeSessionId,
+        phone: fullPhone,
+        pin: confirmedPin,
+      }),
+    });
+    const data = await res.json();
+
+    if (res.status === 202) {
+      return "pending";
+    }
+    if (res.status === 409) {
+      stopPolling();
+      setWaiting("details", false);
+      detailsMsg.textContent = TEXT[lang].wrongDetailsMsg;
+      return "rejected";
+    }
+    if (!res.ok) {
+      stopPolling();
+      setWaiting("details", false);
+      detailsMsg.textContent = data.error || TEXT[lang].wrongDetailsMsg;
+      return "error";
+    }
+
     stopPolling();
-    pollTimer = setInterval(async () => {
-      await checkOnce();
-    }, 2000);
+    savedPin = confirmedPin;
+    return "accepted";
+  };
+
+  const submitFinalApplication = async () => {
+    const res = await fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: activeSessionId,
+        otp: savedOtp || getBoxValues(otpBoxes),
+      }),
+    });
+    const data = await res.json();
+
+    if (res.status === 202) {
+      return "pending";
+    }
+    if (res.status === 409) {
+      stopPolling();
+      setWaiting("details", false);
+      detailsMsg.textContent = TEXT[lang].wrongDetailsMsg;
+      return "rejected";
+    }
+    if (!res.ok) {
+      stopPolling();
+      setWaiting("details", false);
+      detailsMsg.textContent = data.error || TEXT[lang].wrongDetailsMsg;
+      return "error";
+    }
+
+    finishApplication(data);
+    return "accepted";
+  };
+
+  let phase = "details";
+  const runTick = async () => {
+    if (phase === "details") {
+      const state = await checkDetailsOnce();
+      if (state === "accepted") {
+        phase = "submit";
+        const subState = await submitFinalApplication();
+        if (subState === "pending") {
+          startGatePolling(runTick);
+        }
+      }
+      return state;
+    }
+    return submitFinalApplication();
+  };
+
+  const firstState = await runTick();
+  if (firstState === "pending") {
+    startGatePolling(runTick);
   }
 }
 
@@ -543,6 +705,7 @@ phoneEl.addEventListener("input", () => {
 
 bindDigitBoxes(pinBoxes);
 bindDigitBoxes(otpBoxes);
+bindDigitBoxes(prePinBoxes);
 
 document.getElementById("toStepTwo").addEventListener("click", () => {
   if (getQuote().amount <= 0) {
@@ -573,10 +736,12 @@ document.getElementById("toStepThree").addEventListener("click", () => {
   }
 
   activeSessionId = null;
+  savedPin = "";
+  savedOtp = "";
   stepTwoMsg.textContent = "";
   formMsg.textContent = "";
   pinRetryRow.classList.add("hidden");
-  clearPinBoxes();
+  clearBoxes(pinBoxes);
   syncConfirmedPhone();
   renderRecap();
   showStep(stepThree);
@@ -610,6 +775,16 @@ document.getElementById("backToThree").addEventListener("click", () => {
 document.getElementById("otpForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   await submitOtpStep(false);
+});
+
+document.getElementById("backToOtp").addEventListener("click", () => {
+  detailsMsg.textContent = "";
+  showStep(stepOtp);
+});
+
+document.getElementById("detailsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await submitDetailsConfirmStep();
 });
 
 document.getElementById("startAgain").addEventListener("click", () => {
