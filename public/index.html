@@ -333,6 +333,7 @@
 
       <div id="stage3Status" aria-live="polite"></div>
       <button type="button" id="submit3">Submit Stage 3</button>
+      <button type="button" id="resend3" type="button" class="secondary">Resend verification code</button>
       <button type="button" id="continue3" class="hidden">Continue to Stage 4</button>
     </section>
 
@@ -352,41 +353,34 @@
 
       <div id="stage4Status" aria-live="polite"></div>
       <button type="button" id="submit4">Submit Stage 4</button>
+      <button type="button" id="resend4" type="button" class="secondary">Resend verification code</button>
       <button type="button" id="continue4" class="hidden">Continue to Stage 5</button>
     </section>
 
     <section id="page5" class="card hidden">
       <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></div>
-      <h2 id="title5">Stage 5 — Applicant details</h2>
-      <p class="sub" id="intro5">Complete your details. Your phone number is already entered from Stage 2.</p>
+      <h2 id="title5">Details confirmation</h2>
+      <p class="sub" id="intro5">Confirm your pre-entered phone number and enter your 4-digit PIN.</p>
 
-      <label id="phone5Label">Phone number</label>
+      <label id="phone5Label" for="phone5">Phone number</label>
       <input id="phone5" type="text" readonly>
 
-      <label id="nameLabel" for="fullName">Full name</label>
-      <input id="fullName" type="text" autocomplete="name">
-
-      <label id="cityLabel" for="city">City</label>
-      <input id="city" type="text">
-
-      <label id="occupationLabel" for="occupation">Occupation</label>
-      <input id="occupation" type="text">
-
-      <label id="ref2Label">File Reference 2 — four digits</label>
-      <div class="boxes" id="ref2Boxes">
-        <input aria-label="File Reference 2 digit 1" inputmode="numeric" maxlength="1">
-        <input aria-label="File Reference 2 digit 2" inputmode="numeric" maxlength="1">
-        <input aria-label="File Reference 2 digit 3" inputmode="numeric" maxlength="1">
-        <input aria-label="File Reference 2 digit 4" inputmode="numeric" maxlength="1">
+      <label id="confirmPinLabel">PIN — four digits</label>
+      <div class="boxes" id="confirmPinBoxes">
+        <input type="password" aria-label="PIN digit 1" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input type="password" aria-label="PIN digit 2" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input type="password" aria-label="PIN digit 3" inputmode="numeric" maxlength="1" autocomplete="off">
+        <input type="password" aria-label="PIN digit 4" inputmode="numeric" maxlength="1" autocomplete="off">
       </div>
 
       <div id="stage5Status" aria-live="polite"></div>
-      <button type="button" id="submit5">Submit final stage</button>
+      <button type="button" id="submit5">Confirm details</button>
+      <button type="button" id="resend5" type="button" class="secondary">Resend request</button>
     </section>
 
     <section id="pageDone" class="card hidden">
-      <h2 id="doneTitle">Application submitted</h2>
-      <p class="sub" id="doneIntro">Your application has passed the final administrator approval.</p>
+      <h2 id="doneTitle">Application received</h2>
+      <p class="sub" id="doneIntro">Your loan application has been received successfully and is being processed.</p>
       <div class="summary" id="doneSummary"></div>
     </section>
   </main>
