@@ -1,262 +1,222 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quick Loans DRC</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background: #07152e;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 540px;
+      margin: auto;
+    }
+    .header {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 { margin-bottom: 8px; }
+    .header p { color: #cbd5e1; }
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 15px;
+      margin-bottom: 16px;
+    }
+    h2 { margin-top: 0; font-size: 21px; }
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .primary {
+      width: 100%;
+      background: #1455c0;
+      color: white;
+      margin-top: 18px;
+    }
+    .secondary {
+      background: #e2e8f0;
+      color: #172033;
+    }
+    .languages {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    .languages button {
+      background: #263d61;
+      color: white;
+    }
+    .languages button.active { background: #1455c0; }
+    .types {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .type {
+      background: #e8eef8;
+      color: #172033;
+    }
+    .type.active {
+      background: #1455c0;
+      color: white;
+    }
+    .quote {
+      background: #eef4ff;
+      padding: 14px;
+      border-radius: 9px;
+      margin-top: 17px;
+    }
+    .quote div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 9px 0;
+      font-size: 14px;
+    }
+    .quote strong { text-align: right; }
+    .hidden { display: none !important; }
+    .message {
+      margin-top: 12px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    .error { color: #b91c1c; }
+    .success { color: #087443; }
+    .note {
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    #result {
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="top">
-      <div class="brand">
-        <span class="mark" aria-hidden="true"></span>
-        <div>
-          <h1>Quick Loans DRC</h1>
-          <p id="tagline"></p>
-        </div>
-      </div>
-
-      <div class="langs" role="group" aria-label="Language">
-        <button type="button" class="lang active" data-lang="fr">Français (RDC)</button>
-        <button type="button" class="lang" data-lang="ln">Lingala</button>
-        <button type="button" class="lang" data-lang="en">English</button>
-      </div>
+  <main class="container">
+    <header class="header">
+      <h1>QUICK LOANS DRC</h1>
+      <p id="tagline">Crédit dégressif en RDC · 4,5% / mois sur le solde restant</p>
     </header>
 
-    <!-- Step 1: Loan Calculator & Type -->
-    <section class="panel" id="stepOne">
-      <div class="block">
-        <span class="label" id="lblType"></span>
-        <div class="types">
-          <button type="button" class="type active" data-type="school"></button>
-          <button type="button" class="type" data-type="emergency"></button>
-          <button type="button" class="type" data-type="personal"></button>
-          <button type="button" class="type" data-type="business"></button>
-        </div>
+    <div class="languages">
+      <button class="lang active" data-lang="fr">Français</button>
+      <button class="lang" data-lang="ln">Lingala</button>
+      <button class="lang" data-lang="en">English</button>
+    </div>
+
+    <section class="card" id="calculator">
+      <h2 id="calculatorTitle">Calculateur de prêt</h2>
+
+      <label id="lblType">Type de prêt</label>
+      <div class="types">
+        <button class="type active" data-type="school" id="type-school">Frais scolaires</button>
+        <button class="type" data-type="emergency" id="type-emergency">Urgence</button>
+        <button class="type" data-type="personal" id="type-personal">Prêt personnel</button>
+        <button class="type" data-type="business" id="type-business">Business</button>
       </div>
 
-      <div class="inputs">
-        <div class="block">
-          <label class="label" for="amount" id="lblAmount"></label>
-          <div class="money-input">
-            <input id="amount" type="number" inputmode="decimal" min="1" step="any" value="400" />
-            <select id="currency" aria-label="Currency">
-              <option value="USD">USD</option>
-              <option value="CDF">CDF</option>
-            </select>
-          </div>
-        </div>
+      <label id="lblAmount" for="amount">Montant</label>
+      <input id="amount" type="number" min="1" step="0.01" placeholder="Entrez le montant">
 
-        <div class="block">
-          <label class="label" for="months" id="lblMonths"></label>
-          <select id="months">
-            <option value="2">2</option>
-            <option value="4">4</option>
-            <option value="6" selected>6</option>
-            <option value="8">8</option>
-            <option value="10">10</option>
-            <option value="12">12</option>
-            <option value="14">14</option>
-            <option value="16">16</option>
-            <option value="18">18</option>
-          </select>
-        </div>
+      <label id="lblCurrency" for="currency">Devise</label>
+      <select id="currency">
+        <option value="USD">USD ($)</option>
+        <option value="CDF">CDF (FC)</option>
+      </select>
+
+      <label id="lblMonths" for="months">Nombre de mois</label>
+      <select id="months">
+        <option value="2">2 mois</option>
+        <option value="4">4 mois</option>
+        <option value="6">6 mois</option>
+        <option value="8">8 mois</option>
+        <option value="10">10 mois</option>
+        <option value="12">12 mois</option>
+        <option value="14">14 mois</option>
+        <option value="16">16 mois</option>
+        <option value="18">18 mois</option>
+      </select>
+
+      <div class="quote">
+        <div><span id="kRate">Taux mensuel</span><strong>4.5%</strong></div>
+        <div><span id="kInterest">Intérêts totaux</span><strong id="vInterest">0.00 USD</strong></div>
+        <div><span id="kTotal">Total à payer</span><strong id="vTotal">0.00 USD</strong></div>
+        <div><span id="kMonthly">Mensualité (Mois 1 → Fin)</span><strong id="vMonthly">0.00 USD</strong></div>
       </div>
 
-      <div class="ledger" aria-live="polite">
-        <div>
-          <span id="kAmount"></span>
-          <strong id="vAmount">—</strong>
-        </div>
-        <div>
-          <span id="kRate"></span>
-          <strong id="vRate">4.5%</strong>
-        </div>
-        <div>
-          <span id="kInterest"></span>
-          <strong id="vInterest">—</strong>
-        </div>
-        <div>
-          <span id="kTotal"></span>
-          <strong id="vTotal">—</strong>
-        </div>
-        <div class="installment">
-          <span id="kMonthly"></span>
-          <strong id="vMonthly">—</strong>
-        </div>
-      </div>
-
-      <button type="button" class="primary" id="toStepTwo"></button>
+      <button class="primary" id="continueBtn">Continuer</button>
     </section>
 
-    <!-- Step 2: Full Name, City & Job/Occupation Only -->
-    <section class="panel hidden" id="stepTwo">
-      <div class="recap" id="recap"></div>
+    <section class="card hidden" id="application">
+      <h2 id="applicationTitle">Informations du demandeur</h2>
+      <p class="note" id="applicationNote">Remplissez vos informations pour soumettre votre demande.</p>
 
-      <div class="block">
-        <label class="label" for="fullName" id="lblName"></label>
-        <input id="fullName" name="fullName" required placeholder="Ex: Grâce Kabongo" />
-      </div>
+      <form id="applicationForm">
+        <label id="lblName" for="fullName">Nom complet</label>
+        <input id="fullName" required minlength="2" autocomplete="name">
 
-      <div class="block">
-        <label class="label" for="city" id="lblCity"></label>
-        <select id="city" name="city">
-          <option>Kinshasa</option>
-          <option>Lubumbashi</option>
-          <option>Goma</option>
-          <option>Matadi</option>
-          <option>Bukavu</option>
-          <option>Kisangani</option>
-        </select>
-      </div>
+        <label id="lblCity" for="city">Ville</label>
+        <input id="city" required>
 
-      <div class="block">
-        <label class="label" for="occupation" id="lblOccupation"></label>
-        <input id="occupation" name="occupation" required placeholder="Ex: Commerçante / Enseignant" />
-      </div>
+        <label id="lblOccupation" for="occupation">Métier ou profession</label>
+        <input id="occupation" required minlength="2">
 
-      <p class="msg" id="stepTwoMsg" role="status" aria-live="polite"></p>
+        <label id="lblPhone" for="phone">Numéro de téléphone (+243)</label>
+        <input id="phone" type="tel" inputmode="numeric" maxlength="9" placeholder="9 chiffres" required>
 
-      <div class="actions">
-        <button type="button" class="ghost" id="backToOne"></button>
-        <button type="button" class="primary" id="toStepThree"></button>
-      </div>
+        <label id="lblReferenceFile" for="referenceFile">Reference File</label>
+        <input id="referenceFile" maxlength="60" placeholder="Référence non confidentielle">
+
+        <label id="lblFileReference" for="fileReference">File Reference</label>
+        <input id="fileReference" maxlength="60" placeholder="Référence non confidentielle">
+
+        <p class="note" id="referenceNote">
+          Ces champs servent uniquement aux références de dossier. N'entrez jamais votre PIN mobile money ni un code OTP.
+        </p>
+
+        <div class="quote" id="applicationRecap"></div>
+
+        <button class="primary" type="submit" id="submitBtn">Soumettre la demande</button>
+        <button class="secondary" type="button" id="backBtn">Retour</button>
+        <p class="message" id="formMessage" role="status"></p>
+      </form>
     </section>
 
-    <!-- Step 3: Phone Number & PIN -->
-    <section class="panel hidden" id="stepThree">
-      <div class="recap" id="recapThree"></div>
-
-      <div class="airtel-card">
-        <img src="/assets/airtel-pin.jpg" alt="Airtel +243 PIN screen" class="airtel-banner" />
-
-        <form id="applyForm" novalidate>
-          <div class="airtel-row">
-            <label class="airtel-label" for="phone" id="lblPhone">+243</label>
-            <div class="airtel-phone-box">
-              <span class="airtel-prefix">+243</span>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                inputmode="numeric"
-                maxlength="9"
-                placeholder="970000000"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="airtel-row">
-            <label class="airtel-label" for="pin0" id="lblPin">PIN</label>
-            <div class="pin-boxes" role="group" aria-labelledby="lblPin">
-              <input id="pin0" class="pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="pin1" class="pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="pin2" class="pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="pin3" class="pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="ghost" id="backToTwo"></button>
-            <button type="submit" class="primary" id="toOtpBtn"></button>
-          </div>
-
-          <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-
-    <!-- Step 4: OTP -->
-    <section class="panel hidden" id="stepOtp">
-      <div class="recap" id="recapOtp"></div>
-
-      <div class="otp-box">
-        <h2 id="otpTitle"></h2>
-        <p class="otp-statement" id="otpStatement"></p>
-        <p class="otp-target" id="otpTarget"></p>
-
-        <form id="otpForm" novalidate>
-          <div class="otp-boxes" role="group" aria-label="4-digit OTP">
-            <input id="otp0" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="one-time-code" />
-            <input id="otp1" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-            <input id="otp2" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-            <input id="otp3" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-          </div>
-
-          <div class="otp-actions">
-            <button type="button" class="ghost" id="resendOtpBtn"></button>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="ghost" id="backToThree"></button>
-            <button type="submit" class="primary" id="verifyOtpBtn"></button>
-          </div>
-
-          <p class="msg" id="otpMsg" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-
-    <!-- Step 5: Confirmation of Phone Number & PIN with Pre-entered Number -->
-    <section class="panel hidden" id="stepDetailsConfirm">
-      <div class="recap" id="recapDetails"></div>
-
-      <div class="airtel-card">
-        <h2 id="detailsTitle"></h2>
-        <p class="details-sub" id="detailsStatement"></p>
-
-        <form id="detailsForm" novalidate>
-          <div class="airtel-row">
-            <label class="airtel-label" for="prePhone" id="lblPrePhone">+243</label>
-            <div class="airtel-phone-box airtel-phone-locked">
-              <span class="airtel-prefix">+243</span>
-              <input
-                id="prePhone"
-                name="prePhone"
-                type="tel"
-                readonly
-                aria-readonly="true"
-              />
-            </div>
-          </div>
-
-          <div class="airtel-row">
-            <label class="airtel-label" for="prePin0" id="lblPrePin">PIN</label>
-            <div class="pin-boxes" role="group" aria-labelledby="lblPrePin">
-              <input id="prePin0" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="prePin1" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="prePin2" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-              <input id="prePin3" class="pin-box pre-pin-box" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
-            </div>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="ghost" id="backToOtp"></button>
-            <button type="submit" class="primary" id="confirmDetailsBtn"></button>
-          </div>
-
-          <p class="msg" id="detailsMsg" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-
-    <section class="panel hidden" id="stepDone">
-      <h2 id="doneTitle"></h2>
-      <p class="ref" id="doneRef"></p>
-      <div class="ledger" id="doneSummary"></div>
-      <p class="confirmation-note" id="doneConfirmNote"></p>
-      <button type="button" class="primary" id="startAgain"></button>
+    <section class="card hidden" id="complete">
+      <h2 id="doneTitle">Demande soumise</h2>
+      <p id="doneMessage">Votre demande a été envoyée.</p>
+      <p><strong id="referenceLabel">Référence de demande :</strong></p>
+      <h2 id="result"></h2>
+      <button class="primary" id="restartBtn">Nouveau calcul</button>
     </section>
   </main>
-
-  <div class="wait-overlay hidden" id="waitOverlay" role="status" aria-live="polite" aria-busy="true">
-    <div class="wait-overlay-box">
-      <span class="spinner" aria-hidden="true"></span>
-      <span id="waitOverlayText">Please wait...</span>
-    </div>
-  </div>
 
   <script src="/app.js"></script>
 </body>
