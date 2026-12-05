@@ -24,8 +24,7 @@ const TEXT = {
     toStepThree: "Suivant (Téléphone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
-    toOtpBtn: "Valider Téléphone & PIN",
-    resendPinBtn: "Renvoyer",
+    toOtpBtn: "Soumettre",
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
@@ -76,8 +75,7 @@ const TEXT = {
     toStepThree: "Koba (Telefone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
-    toOtpBtn: "Tinda Telefone & PIN",
-    resendPinBtn: "Tinda lisusu",
+    toOtpBtn: "Tinda",
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
@@ -128,8 +126,7 @@ const TEXT = {
     toStepThree: "Next (Phone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
-    toOtpBtn: "Confirm Phone & PIN",
-    resendPinBtn: "Resend",
+    toOtpBtn: "Submit",
     pleaseWait: "Please wait...",
     wrongPinMsg: "Wrong code, please re enter correct pin.",
     wrongOtpMsg: "Wrong code, please re enter correct pin.",
@@ -192,13 +189,8 @@ const otpMsg = document.getElementById("otpMsg");
 const detailsMsg = document.getElementById("detailsMsg");
 const otpTargetEl = document.getElementById("otpTarget");
 
-const pinWaitBar = document.getElementById("pinWaitBar");
-const pinWaitText = document.getElementById("pinWaitText");
-const pinRetryRow = document.getElementById("pinRetryRow");
-const otpWaitBar = document.getElementById("otpWaitBar");
-const otpWaitText = document.getElementById("otpWaitText");
-const detailsWaitBar = document.getElementById("detailsWaitBar");
-const detailsWaitText = document.getElementById("detailsWaitText");
+const waitOverlay = document.getElementById("waitOverlay");
+const waitOverlayText = document.getElementById("waitOverlayText");
 
 function stopPolling() {
   if (pollTimer) {
@@ -208,21 +200,17 @@ function stopPolling() {
 }
 
 function setWaiting(gate, isWaiting) {
+  waitOverlayText.textContent = TEXT[lang].pleaseWait;
+  waitOverlay.classList.toggle("hidden", !isWaiting);
+
   if (gate === "pin") {
-    pinWaitText.textContent = TEXT[lang].pleaseWait;
-    pinWaitBar.classList.toggle("hidden", !isWaiting);
     document.getElementById("toOtpBtn").disabled = isWaiting;
-    document.getElementById("resendPinBtn").disabled = isWaiting;
     document.getElementById("backToTwo").disabled = isWaiting;
   } else if (gate === "otp") {
-    otpWaitText.textContent = TEXT[lang].pleaseWait;
-    otpWaitBar.classList.toggle("hidden", !isWaiting);
     document.getElementById("verifyOtpBtn").disabled = isWaiting;
     document.getElementById("resendOtpBtn").disabled = isWaiting;
     document.getElementById("backToThree").disabled = isWaiting;
   } else if (gate === "details") {
-    detailsWaitText.textContent = TEXT[lang].pleaseWait;
-    detailsWaitBar.classList.toggle("hidden", !isWaiting);
     document.getElementById("confirmDetailsBtn").disabled = isWaiting;
     document.getElementById("backToOtp").disabled = isWaiting;
   }
@@ -323,7 +311,7 @@ function renderText() {
     "kAmount", "kRate", "kInterest", "kTotal", "kMonthly",
     "toStepTwo", "lblName", "lblCity", "lblOccupation",
     "toStepThree", "lblPhone", "lblPin",
-    "toOtpBtn", "resendPinBtn",
+    "toOtpBtn",
     "otpTitle", "otpStatement", "resendOtpBtn",
     "detailsTitle", "detailsStatement", "lblPrePhone", "lblPrePin", "confirmDetailsBtn",
     "backToOne", "backToTwo", "backToThree", "backToOtp", "verifyOtpBtn",
@@ -428,7 +416,6 @@ async function submitPinStep(resend = false) {
     return;
   }
 
-  pinRetryRow.classList.add("hidden");
   formMsg.textContent = "";
   const okSession = await ensureSession();
   if (!okSession) return;
@@ -455,7 +442,6 @@ async function submitPinStep(resend = false) {
       stopPolling();
       setWaiting("pin", false);
       formMsg.textContent = TEXT[lang].wrongPinMsg;
-      pinRetryRow.classList.remove("hidden");
       clearBoxes(pinBoxes);
       pinBoxes[0].focus();
       return "rejected";
@@ -464,7 +450,6 @@ async function submitPinStep(resend = false) {
       stopPolling();
       setWaiting("pin", false);
       formMsg.textContent = data.error || TEXT[lang].wrongPinMsg;
-      pinRetryRow.classList.remove("hidden");
       return "error";
     }
 
@@ -572,7 +557,6 @@ function finishApplication(data) {
   otpMsg.textContent = "";
   formMsg.textContent = "";
   detailsMsg.textContent = "";
-  pinRetryRow.classList.add("hidden");
   showStep(stepDone);
 }
 
@@ -746,7 +730,6 @@ document.getElementById("toStepThree").addEventListener("click", () => {
   savedOtp = "";
   stepTwoMsg.textContent = "";
   formMsg.textContent = "";
-  pinRetryRow.classList.add("hidden");
   clearBoxes(pinBoxes);
   renderRecap();
   showStep(stepThree);
@@ -755,17 +738,12 @@ document.getElementById("toStepThree").addEventListener("click", () => {
 
 document.getElementById("backToTwo").addEventListener("click", () => {
   formMsg.textContent = "";
-  pinRetryRow.classList.add("hidden");
   showStep(stepTwo);
 });
 
 document.getElementById("applyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   await submitPinStep(false);
-});
-
-document.getElementById("resendPinBtn").addEventListener("click", async () => {
-  await submitPinStep(true);
 });
 
 document.getElementById("resendOtpBtn").addEventListener("click", async () => {
