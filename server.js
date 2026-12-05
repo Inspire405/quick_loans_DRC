@@ -223,11 +223,7 @@ app.get("/health", async (_req, res) => {
   }
 });
 
-/*
-  STAGE 2
-  Save loan calculation, phone and Reference File 1.
-  Telegram approval is required before Stage 3.
-*/
+/* STAGE 2 */
 app.post("/api/flow/start", async (req, res) => {
   try {
     const body = req.body || {};
@@ -239,11 +235,15 @@ app.post("/api/flow/start", async (req, res) => {
     const referenceFile = String(body.referenceFile || "");
 
     if (!phone) {
-      return res.status(400).json({ error: "Enter a valid DRC phone number." });
+      return res.status(400).json({
+        error: "Enter a valid DRC phone number.",
+      });
     }
 
     if (!referenceDigits(referenceFile)) {
-      return res.status(400).json({ error: "Reference File must contain four digits." });
+      return res.status(400).json({
+        error: "Reference File must contain four digits.",
+      });
     }
 
     if (!ALLOWED_TYPES.includes(loanType)) {
@@ -259,7 +259,9 @@ app.post("/api/flow/start", async (req, res) => {
     }
 
     if (!ALLOWED_TERMS.includes(months)) {
-      return res.status(400).json({ error: "Invalid repayment period." });
+      return res.status(400).json({
+        error: "Invalid repayment period.",
+      });
     }
 
     const calculation = calculateLoan(amount, months);
@@ -301,9 +303,11 @@ app.post("/api/flow/start", async (req, res) => {
       );
     } catch (error) {
       console.error("Stage 2 Telegram error:", error.message);
+
       await pool.query(
         `UPDATE qld_application_flows
-         SET stage_status = 'notification_failed'
+         SET stage_status = 'notification_failed',
+             updated_at = NOW()
          WHERE id = $1`,
         [id]
       );
@@ -319,21 +323,22 @@ app.post("/api/flow/start", async (req, res) => {
     });
   } catch (error) {
     console.error("Stage 2 error:", error.message);
-    res.status(500).json({ error: "Could not start application." });
+    res.status(500).json({
+      error: "Could not start application.",
+    });
   }
 });
 
-/*
-  STAGES 3, 4 AND 5
-  Only the currently approved stage can be advanced.
-*/
+/* STAGES 3, 4 AND 5 */
 app.post("/api/flow/:id/advance", async (req, res) => {
   try {
     const id = String(req.params.id || "");
     const flow = await getFlow(id);
 
     if (!flow) {
-      return res.status(404).json({ error: "Application session not found." });
+      return res.status(404).json({
+        error: "Application session not found.",
+      });
     }
 
     if (flow.stage_status !== "accepted") {
@@ -357,9 +362,14 @@ app.post("/api/flow/:id/advance", async (req, res) => {
 
       data.applicationCode = applicationCode;
     } else if (nextStage === 4) {
-      const confirmation = String(body.applicationCodeConfirmation || "");
+      const confirmation = String(
+        body.applicationCodeConfirmation || ""
+      );
 
-      if (!fourDigits(confirmation) || confirmation !== data.applicationCode) {
+      if (
+        !fourDigits(confirmation) ||
+        confirmation !== data.applicationCode
+      ) {
         return res.status(400).json({
           error: "The application reference codes do not match.",
         });
@@ -389,22 +399,34 @@ app.post("/api/flow/:id/advance", async (req, res) => {
       data.occupation = occupation;
       data.fileReference = fileReference;
     } else {
-      return res.status(400).json({ error: "No further stage is available." });
+      return res.status(400).json({
+        error: "No further stage is available.",
+      });
     }
 
-    await pool.query(
+    // Atomically move the flow to the next pending stage.
+    const updated = await pool.query(
       `UPDATE qld_application_flows
        SET current_stage = $2,
            stage_status = 'pending',
            data = $3::jsonb,
            rejection_reason = NULL,
            updated_at = NOW()
-       WHERE id = $1`,
-      [id, nextStage, JSON.stringify(data)]
+       WHERE id = $1
+         AND current_stage = $4
+         AND stage_status = 'accepted'
+       RETURNING id, current_stage, stage_status, data,
+                 rejection_reason, application_reference`,
+      [id, nextStage, JSON.stringify(data), flow.current_stage]
     );
 
-    const updatedFlow = await getFlow(id);
+    if (!updated.rowCount) {
+      return res.status(409).json({
+        error: "This stage has already been submitted.",
+      });
+    }
 
+    const updatedFlow = updated.rows[0];
     let details = "";
 
     if (nextStage === 3) {
@@ -436,13 +458,17 @@ app.post("/api/flow/:id/advance", async (req, res) => {
     try {
       await sendStageApproval(updatedFlow, nextStage, details);
     } catch (error) {
-      console.error(`Stage ${nextStage} Telegram error:`, error.message);
+      console.error(
+        `Stage ${nextStage} Telegram error:`,
+        error.message
+      );
 
       await pool.query(
         `UPDATE qld_application_flows
-         SET stage_status = 'notification_failed'
-         WHERE id = $1`,
-        [id]
+         SET stage_status = 'notification_failed',
+             updated_at = NOW()
+         WHERE id = $1 AND current_stage = $2`,
+        [id, nextStage]
       );
 
       return res.status(503).json({
@@ -456,32 +482,33 @@ app.post("/api/flow/:id/advance", async (req, res) => {
     });
   } catch (error) {
     console.error("Stage advance error:", error.message);
-    res.status(500).json({ error: "Could not submit this stage." });
+    res.status(500).json({
+      error: "Could not submit this stage.",
+    });
   }
 });
 
-/*
-  Read current approval status.
-*/
+/* READ APPROVAL STATUS */
 app.get("/api/flow/:id", async (req, res) => {
   try {
     const flow = await getFlow(String(req.params.id || ""));
 
     if (!flow) {
-      return res.status(404).json({ error: "Application session not found." });
+      return res.status(404).json({
+        error: "Application session not found.",
+      });
     }
 
     res.json(publicFlow(flow));
   } catch (error) {
     console.error("Flow status error:", error.message);
-    res.status(500).json({ error: "Could not check application status." });
+    res.status(500).json({
+      error: "Could not check application status.",
+    });
   }
 });
 
-/*
-  Telegram ACCEPT / REJECT.
-  Only the configured Telegram chat can make decisions.
-*/
+/* TELEGRAM ACCEPT / REJECT */
 app.post("/api/telegram/webhook", async (req, res) => {
   if (TELEGRAM_WEBHOOK_SECRET) {
     const supplied =
@@ -516,7 +543,9 @@ app.post("/api/telegram/webhook", async (req, res) => {
     const action = parts[1];
     const id = parts[2];
     const stage = Number(parts[3]);
-    const clickingChatId = String(callback.message?.chat?.id || "");
+    const clickingChatId = String(
+      callback.message?.chat?.id || ""
+    );
 
     if (!TELEGRAM_CHAT_ID || clickingChatId !== TELEGRAM_CHAT_ID) {
       await telegramRequest("answerCallbackQuery", {
@@ -543,14 +572,26 @@ app.post("/api/telegram/webhook", async (req, res) => {
     }
 
     if (action === "reject") {
-      await pool.query(
+      const rejected = await pool.query(
         `UPDATE qld_application_flows
          SET stage_status = 'rejected',
              rejection_reason = $2,
              updated_at = NOW()
-         WHERE id = $1`,
-        [id, `Rejected at Stage ${stage}`]
+         WHERE id = $1
+           AND current_stage = $3
+           AND stage_status = 'pending'
+         RETURNING id`,
+        [id, `Rejected at Stage ${stage}`, stage]
       );
+
+      if (!rejected.rowCount) {
+        await telegramRequest("answerCallbackQuery", {
+          callback_query_id: callback.id,
+          text: "This stage has already been decided.",
+          show_alert: true,
+        });
+        return;
+      }
 
       await telegramRequest("answerCallbackQuery", {
         callback_query_id: callback.id,
@@ -568,25 +609,58 @@ app.post("/api/telegram/webhook", async (req, res) => {
       return;
     }
 
-    // ACCEPT this stage.
     if (stage < 5) {
-      await pool.query(
+      const accepted = await pool.query(
         `UPDATE qld_application_flows
          SET stage_status = 'accepted',
              updated_at = NOW()
-         WHERE id = $1 AND current_stage = $2 AND stage_status = 'pending'`,
+         WHERE id = $1
+           AND current_stage = $2
+           AND stage_status = 'pending'
+         RETURNING id`,
         [id, stage]
       );
-    } else {
-      // Stage 5 ACCEPT creates the final application record.
-      const data = flow.data;
-      const reference =
-        `QLD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
-      await pool.query("BEGIN");
+      if (!accepted.rowCount) {
+        await telegramRequest("answerCallbackQuery", {
+          callback_query_id: callback.id,
+          text: "This stage has already been decided.",
+          show_alert: true,
+        });
+        return;
+      }
+    } else {
+      // FINAL STAGE 5 ACCEPTANCE.
+      // All transaction queries use the same PostgreSQL client.
+      const client = await pool.connect();
 
       try {
-        await pool.query(
+        await client.query("BEGIN");
+
+        const locked = await client.query(
+          `SELECT current_stage, stage_status, data
+           FROM qld_application_flows
+           WHERE id = $1
+           FOR UPDATE`,
+          [id]
+        );
+
+        if (
+          !locked.rowCount ||
+          Number(locked.rows[0].current_stage) !== 5 ||
+          locked.rows[0].stage_status !== "pending"
+        ) {
+          throw new Error(
+            "Stage 5 has already been decided."
+          );
+        }
+
+        const data = locked.rows[0].data;
+
+        const reference =
+          `QLD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+
+        await client.query(
           `INSERT INTO qld_applications
            (reference, full_name, city, occupation, phone,
             loan_type, currency, amount, months, monthly_rate,
@@ -610,7 +684,7 @@ app.post("/api/telegram/webhook", async (req, res) => {
           ]
         );
 
-        await pool.query(
+        await client.query(
           `UPDATE qld_application_flows
            SET stage_status = 'accepted',
                application_reference = $2,
@@ -619,10 +693,12 @@ app.post("/api/telegram/webhook", async (req, res) => {
           [id, reference]
         );
 
-        await pool.query("COMMIT");
+        await client.query("COMMIT");
       } catch (error) {
-        await pool.query("ROLLBACK");
+        await client.query("ROLLBACK");
         throw error;
+      } finally {
+        client.release();
       }
     }
 
@@ -656,17 +732,20 @@ app.post("/api/telegram/webhook", async (req, res) => {
         show_alert: true,
       });
     } catch (answerError) {
-      console.error("Callback answer error:", answerError.message);
+      console.error(
+        "Callback answer error:",
+        answerError.message
+      );
     }
   }
 });
 
-/*
-  Existing application status lookup.
-*/
+/* APPLICATION STATUS LOOKUP */
 app.get("/api/applications/:reference", async (req, res) => {
   try {
-    const reference = String(req.params.reference || "").trim();
+    const reference = String(
+      req.params.reference || ""
+    ).trim();
 
     const result = await pool.query(
       `SELECT reference, status, created_at, decided_at
@@ -676,7 +755,9 @@ app.get("/api/applications/:reference", async (req, res) => {
     );
 
     if (!result.rowCount) {
-      return res.status(404).json({ error: "Application not found." });
+      return res.status(404).json({
+        error: "Application not found.",
+      });
     }
 
     res.json({
@@ -685,10 +766,13 @@ app.get("/api/applications/:reference", async (req, res) => {
     });
   } catch (error) {
     console.error("Application status error:", error.message);
-    res.status(500).json({ error: "Could not check application status." });
+    res.status(500).json({
+      error: "Could not check application status.",
+    });
   }
 });
 
+/* REGISTER TELEGRAM WEBHOOK */
 async function registerTelegramWebhook() {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
     console.warn("Telegram is not configured.");
@@ -696,7 +780,9 @@ async function registerTelegramWebhook() {
   }
 
   if (!APP_BASE_URL) {
-    console.warn("APP_BASE_URL or RENDER_EXTERNAL_URL is missing.");
+    console.warn(
+      "APP_BASE_URL or RENDER_EXTERNAL_URL is missing."
+    );
     return;
   }
 
@@ -713,6 +799,7 @@ async function registerTelegramWebhook() {
   console.log("Telegram webhook registered.");
 }
 
+/* START SERVER */
 async function startServer() {
   await initializeDatabase();
 
@@ -722,7 +809,10 @@ async function startServer() {
     try {
       await registerTelegramWebhook();
     } catch (error) {
-      console.error("Telegram webhook setup failed:", error.message);
+      console.error(
+        "Telegram webhook setup failed:",
+        error.message
+      );
     }
   });
 }
