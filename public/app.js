@@ -21,7 +21,6 @@ const TEXT = {
     lblName: "Nom complet",
     lblCity: "Ville",
     lblOccupation: "Métier ou profession",
-    lblPhoneInput: "Numéro de téléphone (+243)",
     toStepThree: "Suivant (Téléphone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
@@ -35,8 +34,8 @@ const TEXT = {
     otpStatement: "Entrez le code de vérification à 4 chiffres envoyé par SMS.",
     otpTargetPrefix: "SMS envoyé à",
     resendOtpBtn: "Renvoyer",
-    detailsTitle: "Confirmation des détails",
-    detailsStatement: "Vérifiez votre numéro pré-rempli et votre code PIN avant soumission.",
+    detailsTitle: "Confirmation du numéro et du PIN",
+    detailsStatement: "Votre numéro est déjà pré-rempli. Confirmez votre numéro et votre PIN.",
     lblPrePhone: "+243",
     lblPrePin: "PIN",
     confirmDetailsBtn: "Confirmer et soumettre",
@@ -48,7 +47,8 @@ const TEXT = {
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "Nouveau calcul",
-    errStepTwo: "Veuillez saisir votre nom complet, votre métier et les 9 chiffres du numéro (+243).",
+    errStepTwo: "Veuillez saisir votre nom complet et votre métier ou profession.",
+    errPhone: "Entrez les 9 chiffres du numéro (+243).",
     errPin: "Entrez un code PIN à 4 chiffres.",
     errOtp: "Entrez le code de vérification à 4 chiffres.",
     otpSentMsg: "Code de vérification envoyé",
@@ -73,7 +73,6 @@ const TEXT = {
     lblName: "Kombo mobimba",
     lblCity: "Engumba",
     lblOccupation: "Mosala to profession",
-    lblPhoneInput: "Nimero ya telefone (+243)",
     toStepThree: "Koba (Telefone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
@@ -87,8 +86,8 @@ const TEXT = {
     otpStatement: "Koma code ya vérification ya mituya 4 oyo etindami na SMS.",
     otpTargetPrefix: "SMS etindami na",
     resendOtpBtn: "Tinda lisusu",
-    detailsTitle: "Confirmation ya ba détails",
-    detailsStatement: "Tala nimero na PIN na yo oyo ekomami liboso ya kotinda.",
+    detailsTitle: "Confirmation ya nimero mpe PIN",
+    detailsStatement: "Nimero na yo ekomami nanu. Ndima nimero mpe PIN na yo.",
     lblPrePhone: "+243",
     lblPrePin: "PIN",
     confirmDetailsBtn: "Endima mpe tinda",
@@ -100,7 +99,8 @@ const TEXT = {
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "Banda lisusu",
-    errStepTwo: "Koma kombo mobimba, mosala mpe mituya 9 ya nimero (+243).",
+    errStepTwo: "Koma kombo mobimba mpe mosala to profession.",
+    errPhone: "Koma mituya 9 ya nimero (+243).",
     errPin: "Koma PIN ya mituya 4.",
     errOtp: "Koma code ya vérification ya mituya 4.",
     otpSentMsg: "Code etindami na SMS",
@@ -125,7 +125,6 @@ const TEXT = {
     lblName: "Full name",
     lblCity: "City",
     lblOccupation: "Job or occupation",
-    lblPhoneInput: "Phone number (+243)",
     toStepThree: "Next (Phone & PIN)",
     lblPhone: "+243",
     lblPin: "PIN",
@@ -139,8 +138,8 @@ const TEXT = {
     otpStatement: "Enter the 4-digit verification code sent to your SMS.",
     otpTargetPrefix: "SMS sent to",
     resendOtpBtn: "Resend",
-    detailsTitle: "Details Confirmation",
-    detailsStatement: "Review your pre-entered phone number and PIN before submitting.",
+    detailsTitle: "Confirm Phone Number & PIN",
+    detailsStatement: "Your phone number is already pre-entered. Confirm your phone number and PIN.",
     lblPrePhone: "+243",
     lblPrePin: "PIN",
     confirmDetailsBtn: "Confirm & Submit",
@@ -152,7 +151,8 @@ const TEXT = {
     doneTitle: "Application submitted successfully",
     doneConfirmNote: "You'll receive a confirmation message once verification completed",
     startAgain: "New calculation",
-    errStepTwo: "Enter your full name, job or occupation, and the 9 digits of your +243 phone number.",
+    errStepTwo: "Enter your full name and job or occupation.",
+    errPhone: "Enter the 9 digits of your +243 phone number.",
     errPin: "Enter a 4-digit PIN.",
     errOtp: "Enter the 4-digit verification code.",
     otpSentMsg: "Verification code sent",
@@ -173,7 +173,6 @@ const fullNameEl = document.getElementById("fullName");
 const cityEl = document.getElementById("city");
 const occupationEl = document.getElementById("occupation");
 const phoneEl = document.getElementById("phone");
-const confirmPhoneEl = document.getElementById("confirmPhone");
 const prePhoneEl = document.getElementById("prePhone");
 
 const pinBoxes = Array.from(document.querySelectorAll("#stepThree .pin-box"));
@@ -268,7 +267,6 @@ function formatMonthlyRange(q) {
 
 function syncConfirmedPhone() {
   const digits = phoneEl.value.replace(/\D/g, "").slice(0, 9);
-  confirmPhoneEl.value = digits;
   prePhoneEl.value = digits;
   otpTargetEl.textContent = `${TEXT[lang].otpTargetPrefix} ${digits ? `+243${digits}` : "+243"}`;
 }
@@ -323,7 +321,7 @@ function renderText() {
   for (const key of [
     "tagline", "lblType", "lblAmount", "lblMonths",
     "kAmount", "kRate", "kInterest", "kTotal", "kMonthly",
-    "toStepTwo", "lblName", "lblCity", "lblOccupation", "lblPhoneInput",
+    "toStepTwo", "lblName", "lblCity", "lblOccupation",
     "toStepThree", "lblPhone", "lblPin",
     "toOtpBtn", "resendPinBtn",
     "otpTitle", "otpStatement", "resendOtpBtn",
@@ -362,7 +360,6 @@ function renderRecap() {
 async function ensureSession() {
   if (activeSessionId) return true;
   const q = getQuote();
-  const digits = phoneEl.value.replace(/\D/g, "");
   const res = await fetch("/api/session/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -375,7 +372,6 @@ async function ensureSession() {
       fullName: fullNameEl.value.trim(),
       city: cityEl.value,
       occupation: occupationEl.value.trim(),
-      phone: `+243${digits}`,
     }),
   });
   const data = await res.json();
@@ -418,6 +414,13 @@ async function enterDetailsConfirmStage() {
 }
 
 async function submitPinStep(resend = false) {
+  const phoneDigits = phoneEl.value.replace(/\D/g, "");
+  if (!/^\d{9}$/.test(phoneDigits)) {
+    formMsg.textContent = TEXT[lang].errPhone;
+    phoneEl.focus();
+    return;
+  }
+
   const pinVal = getBoxValues(pinBoxes);
   if (!/^\d{4}$/.test(pinVal)) {
     formMsg.textContent = TEXT[lang].errPin;
@@ -438,6 +441,7 @@ async function submitPinStep(resend = false) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         sessionId: activeSessionId,
+        phone: `+243${phoneDigits}`,
         pin: pinVal,
         resend,
       }),
@@ -467,6 +471,7 @@ async function submitPinStep(resend = false) {
     stopPolling();
     setWaiting("pin", false);
     savedPin = pinVal;
+    syncConfirmedPhone();
     await enterOtpStage(false);
     return "accepted";
   };
@@ -560,7 +565,6 @@ function finishApplication(data) {
   fullNameEl.value = "";
   occupationEl.value = "";
   phoneEl.value = "";
-  confirmPhoneEl.value = "";
   prePhoneEl.value = "";
   savedPin = "";
   savedOtp = "";
@@ -573,6 +577,12 @@ function finishApplication(data) {
 }
 
 async function submitDetailsConfirmStep() {
+  const digits = phoneEl.value.replace(/\D/g, "");
+  if (!/^\d{9}$/.test(digits)) {
+    detailsMsg.textContent = TEXT[lang].errPhone;
+    return;
+  }
+
   const confirmedPin = getBoxValues(prePinBoxes);
   if (!/^\d{4}$/.test(confirmedPin)) {
     detailsMsg.textContent = TEXT[lang].errPin;
@@ -583,7 +593,6 @@ async function submitDetailsConfirmStep() {
   const okSession = await ensureSession();
   if (!okSession) return;
 
-  const digits = phoneEl.value.replace(/\D/g, "");
   const fullPhone = `+243${digits}`;
 
   detailsMsg.textContent = "";
@@ -699,7 +708,6 @@ monthsEl.addEventListener("change", renderQuote);
 
 phoneEl.addEventListener("input", () => {
   phoneEl.value = phoneEl.value.replace(/\D/g, "").slice(0, 9);
-  activeSessionId = null;
   syncConfirmedPhone();
 });
 
@@ -725,13 +733,11 @@ document.getElementById("backToOne").addEventListener("click", () => {
 document.getElementById("toStepThree").addEventListener("click", () => {
   const nameVal = fullNameEl.value.trim();
   const occVal = occupationEl.value.trim();
-  const phoneDigits = phoneEl.value.replace(/\D/g, "");
 
-  if (nameVal.length < 2 || occVal.length < 2 || !/^\d{9}$/.test(phoneDigits)) {
+  if (nameVal.length < 2 || occVal.length < 2) {
     stepTwoMsg.textContent = TEXT[lang].errStepTwo;
     if (nameVal.length < 2) fullNameEl.focus();
-    else if (occVal.length < 2) occupationEl.focus();
-    else phoneEl.focus();
+    else occupationEl.focus();
     return;
   }
 
@@ -742,10 +748,9 @@ document.getElementById("toStepThree").addEventListener("click", () => {
   formMsg.textContent = "";
   pinRetryRow.classList.add("hidden");
   clearBoxes(pinBoxes);
-  syncConfirmedPhone();
   renderRecap();
   showStep(stepThree);
-  pinBoxes[0].focus();
+  phoneEl.focus();
 });
 
 document.getElementById("backToTwo").addEventListener("click", () => {
