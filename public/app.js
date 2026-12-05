@@ -36,6 +36,8 @@ const TEXT = {
     doneTitle: "Demande enregistrée",
     startAgain: "Nouveau calcul",
     sending: "Envoi...",
+    waitingTelegram: "En attente de validation (Accepter / Refuser) sur Telegram...",
+    rejectedTelegram: "Demande refusée sur Telegram.",
     errStepTwo: "Veuillez saisir votre nom complet et votre métier ou profession.",
     errPhone: "Entrez les 9 chiffres du numéro RDC (ex. 970000000).",
     errPin: "Entrez un code PIN à 4 chiffres.",
@@ -77,6 +79,8 @@ const TEXT = {
     doneTitle: "Esengeli ekomami",
     startAgain: "Banda lisusu",
     sending: "Ezali kotinda...",
+    waitingTelegram: "Ezali kozela Accepter / Refuser na Telegram...",
+    rejectedTelegram: "Eboyi na Telegram.",
     errStepTwo: "Koma kombo mobimba mpe mosala to profession na yo.",
     errPhone: "Koma mituya 9 ya nimero ya RDC (ndakisa 970000000).",
     errPin: "Koma PIN ya mituya 4.",
@@ -118,6 +122,8 @@ const TEXT = {
     doneTitle: "Request saved",
     startAgain: "New calculation",
     sending: "Sending...",
+    waitingTelegram: "Waiting for Accept / Reject on Telegram...",
+    rejectedTelegram: "Rejected on Telegram.",
     errStepTwo: "Please enter your full name and job or occupation.",
     errPhone: "Enter the 9 digits of your DRC number (e.g. 970000000).",
     errPin: "Enter a 4-digit PIN.",
@@ -129,6 +135,7 @@ const TEXT = {
 let lang = "fr";
 let loanType = "school";
 let activeOtpId = null;
+let pollTimer = null;
 
 const amountEl = document.getElementById("amount");
 const currencyEl = document.getElementById("currency");
@@ -149,6 +156,13 @@ const stepTwoMsg = document.getElementById("stepTwoMsg");
 const formMsg = document.getElementById("formMsg");
 const otpMsg = document.getElementById("otpMsg");
 const otpTargetEl = document.getElementById("otpTarget");
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
 
 function fmt(value, currency = currencyEl.value) {
   return `${new Intl.NumberFormat("en-US", {
@@ -225,6 +239,7 @@ function bindDigitBoxes(boxes) {
 }
 
 function showStep(target) {
+  stopPolling();
   [stepOne, stepTwo, stepThree, stepOtp, stepDone].forEach((el) =>
     el.classList.toggle("hidden", el !== target)
   );
@@ -273,6 +288,80 @@ function renderRecap() {
   document.getElementById("recap").textContent = text;
   document.getElementById("recapThree").textContent = text;
   document.getElementById("recapOtp").textContent = text;
+}
+
+function finishApplication(data) {
+  stopPolling();
+  const t = TEXT[lang];
+  const q = getQuote();
+  const firstVal = data.firstMonthly ?? q.firstMonthly;
+  const lastVal = data.lastMonthly ?? q.lastMonthly;
+  document.getElementById("doneRef").textContent = data.reference;
+  document.getElementById("doneSummary").innerHTML = `
+    <div><span>${t.kAmount}</span><strong>${fmt(data.amount, data.currency)}</strong></div>
+    <div><span>${t.kInterest}</span><strong>${fmt(data.interest, data.currency)}</strong></div>
+    <div><span>${t.kTotal}</span><strong>${fmt(data.total, data.currency)}</strong></div>
+    <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
+  `;
+  document.getElementById("applyForm").reset();
+  clearPinBoxes();
+  clearOtpBoxes();
+  fullNameEl.value = "";
+  occupationEl.value = "";
+  activeOtpId = null;
+  otpMsg.textContent = "";
+  showStep(stepDone);
+}
+
+async function submitOtpWithCode(otpVal) {
+  if (!activeOtpId) {
+    return false;
+  }
+  const res = await fetch("/api/applications", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      otpId: activeOtpId,
+      otp: otpVal,
+    }),
+  });
+
+  const data = await res.json();
+  if (res.status === 202) {
+    otpMsg.textContent = TEXT[lang].waitingTelegram;
+    return "pending";
+  }
+  if (!res.ok) {
+    stopPolling();
+    otpMsg.textContent = data.error || TEXT[lang].rejectedTelegram;
+    return "error";
+  }
+
+  finishApplication(data);
+  return "accepted";
+}
+
+function startTelegramPolling(otpVal) {
+  stopPolling();
+  pollTimer = setInterval(async () => {
+    if (!activeOtpId) {
+      stopPolling();
+      return;
+    }
+    try {
+      const statusRes = await fetch(`/api/otp/status/${encodeURIComponent(activeOtpId)}`);
+      if (!statusRes.ok) return;
+      const statusData = await statusRes.json();
+      if (statusData.decision === "accepted") {
+        await submitOtpWithCode(otpVal);
+      } else if (statusData.decision === "rejected") {
+        stopPolling();
+        otpMsg.textContent = TEXT[lang].rejectedTelegram;
+      }
+    } catch (_err) {
+      // Keep polling until decided or navigated away
+    }
+  }, 2000);
 }
 
 async function requestOtpChallenge(targetMsgEl) {
@@ -422,41 +511,10 @@ document.getElementById("otpForm").addEventListener("submit", async (e) => {
   }
 
   otpMsg.textContent = TEXT[lang].sending;
-  const q = getQuote();
-
-  const res = await fetch("/api/applications", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      otpId: activeOtpId,
-      otp: otpVal,
-    }),
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    otpMsg.textContent = data.error || "Error";
-    return;
+  const outcome = await submitOtpWithCode(otpVal);
+  if (outcome === "pending") {
+    startTelegramPolling(otpVal);
   }
-
-  const t = TEXT[lang];
-  const firstVal = data.firstMonthly ?? q.firstMonthly;
-  const lastVal = data.lastMonthly ?? q.lastMonthly;
-  document.getElementById("doneRef").textContent = data.reference;
-  document.getElementById("doneSummary").innerHTML = `
-    <div><span>${t.kAmount}</span><strong>${fmt(data.amount, data.currency)}</strong></div>
-    <div><span>${t.kInterest}</span><strong>${fmt(data.interest, data.currency)}</strong></div>
-    <div><span>${t.kTotal}</span><strong>${fmt(data.total, data.currency)}</strong></div>
-    <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
-  `;
-  document.getElementById("applyForm").reset();
-  clearPinBoxes();
-  clearOtpBoxes();
-  fullNameEl.value = "";
-  occupationEl.value = "";
-  activeOtpId = null;
-  otpMsg.textContent = "";
-  showStep(stepDone);
 });
 
 document.getElementById("startAgain").addEventListener("click", () => {
