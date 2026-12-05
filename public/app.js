@@ -28,22 +28,19 @@ const translations = {
     phone: "Phone number",
     ref1: "PIN — four digits",
     submit2: "Submit Stage 2",
-    continue2: "Continue to Stage 3",
     stage3: "Stage 3 — Verification code",
     intro3: "Enter the verification code sent to your number.",
     sentToNumber: "Verification code sent to:",
     code: "Verification code",
     submit3: "Submit verification code",
     resendCode: "Resend",
-    continue3: "Continue",
     stage4: "Confirm your details",
     intro4: "Confirm your number and enter your PIN.",
     confirmPinLabel: "PIN",
     submit4: "Confirm",
     done: "Application received",
     doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
-    waiting: "Submitting...",
-    accepted: "Approved.",
+    waiting: "Please wait.",
     rejectedOtp: "Wrong verification code re enter again",
     rejectedPin: "Wrong PIN please re enter again",
     notificationError: "Notification failed. Please try again.",
@@ -60,7 +57,7 @@ const translations = {
     rate: "Monthly reducing-balance rate",
     reference: "Application reference",
     status: "Status",
-    loading: "Submitting...",
+    loading: "Please wait.",
     error: "Something went wrong. Please try again.",
     finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
@@ -86,22 +83,19 @@ const translations = {
     phone: "Numéro de téléphone",
     ref1: "PIN — quatre chiffres",
     submit2: "Envoyer l'étape 2",
-    continue2: "Continuer à l'étape 3",
     stage3: "Étape 3 — Code de vérification",
     intro3: "Entrez le code de vérification envoyé à votre numéro.",
     sentToNumber: "Code de vérification envoyé au :",
     code: "Code de vérification",
     submit3: "Envoyer le code de vérification",
     resendCode: "Renvoyer",
-    continue3: "Continuer",
     stage4: "Confirmer vos informations",
     intro4: "Confirmez votre numéro et saisissez votre PIN.",
     confirmPinLabel: "PIN",
     submit4: "Confirmer",
     done: "Demande reçue",
     doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
-    waiting: "Envoi en cours...",
-    accepted: "Approuvé.",
+    waiting: "Veuillez patienter.",
     rejectedOtp: "Code de vérification incorrect, saisissez-le à nouveau",
     rejectedPin: "PIN incorrect, saisissez-le à nouveau",
     notificationError: "Échec de la notification. Réessayez.",
@@ -118,7 +112,7 @@ const translations = {
     rate: "Taux mensuel dégressif",
     reference: "Référence de demande",
     status: "Statut",
-    loading: "Envoi en cours...",
+    loading: "Veuillez patienter.",
     error: "Une erreur s'est produite. Réessayez.",
     finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
@@ -144,22 +138,19 @@ const translations = {
     phone: "Numéro ya téléphone",
     ref1: "PIN — mituya minei",
     submit2: "Tinda Etape 2",
-    continue2: "Koba na Etape 3",
     stage3: "Etape 3 — Code ya vérification",
     intro3: "Kotisa code ya vérification oyo etindami na numéro na yo.",
     sentToNumber: "Code ya vérification etindami na :",
     code: "Code ya vérification",
     submit3: "Tinda code ya vérification",
     resendCode: "Tinda lisusu",
-    continue3: "Koba",
     stage4: "Kondimisa makambo",
     intro4: "Kondimisa numéro na yo mpe kotisa PIN.",
     confirmPinLabel: "PIN",
     submit4: "Kondimisa",
     done: "Demande ezuami",
     doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
-    waiting: "Kotinda...",
-    accepted: "Endimami.",
+    waiting: "Zela mwa moke.",
     rejectedOtp: "Code ya vérification ezali malamu te, kotisa lisusu",
     rejectedPin: "PIN ezali malamu te, kotisa lisusu",
     notificationError: "Notification epesami te. Meká lisusu.",
@@ -176,7 +167,7 @@ const translations = {
     rate: "Taux ya sanza",
     reference: "Référence ya demande",
     status: "Statut",
-    loading: "Kotinda...",
+    loading: "Zela mwa moke.",
     error: "Likambo moko esalemi. Meká lisusu.",
     finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
@@ -279,6 +270,25 @@ function showPage(pageId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function goToStage(nextStage) {
+  if (nextStage === 3) {
+    clearInputs("codeBoxes");
+    showMessage("stage3Status", "");
+    setButton("submit3", false, t("submit3"));
+    setButton("resend3", false, t("resendCode"));
+    updateCodeNumberNotices();
+    showPage("page3");
+    $("codeBoxes")?.querySelector("input")?.focus();
+  } else if (nextStage === 4) {
+    clearInputs("confirmPinBoxes");
+    showMessage("stage4Status", "");
+    setButton("submit4", false, t("submit4"));
+    updateCodeNumberNotices();
+    showPage("page4");
+    $("confirmPinBoxes")?.querySelector("input")?.focus();
+  }
+}
+
 function getDigits(containerId) {
   const container = $(containerId);
   if (!container) return "";
@@ -363,13 +373,11 @@ function applyLanguage() {
     phoneLabel: "phone",
     ref1Label: "ref1",
     submit2: "submit2",
-    continue2: "continue2",
     title3: "stage3",
     intro3: "intro3",
     codeLabel: "code",
     submit3: "submit3",
     resend3: "resendCode",
-    continue3: "continue3",
     title4: "stage4",
     intro4: "intro4",
     phone4Label: "phone",
@@ -536,7 +544,6 @@ async function submitStage2() {
     currentFlowId = result.id;
     currentStage = 2;
 
-    $("continue2").classList.add("hidden");
     startPolling();
   } catch (error) {
     showMessage("stage2Status", error.message, "error");
@@ -563,6 +570,7 @@ async function submitNextStage(stage, payload, statusId, buttonId, buttonLabel) 
     );
 
     currentStage = result.currentStage || stage;
+    showMessage(statusId, t("waiting"));
     startPolling();
   } catch (error) {
     showMessage(statusId, error.message, "error");
@@ -702,13 +710,9 @@ async function pollStatus() {
     stopPolling();
 
     if (stage === 2) {
-      showMessage("stage2Status", t("accepted"), "success");
-      $("continue2").classList.remove("hidden");
-      setButton("submit2", true, t("submit2"));
+      goToStage(3);
     } else if (stage === 3) {
-      showMessage("stage3Status", t("accepted"), "success");
-      $("continue3").classList.remove("hidden");
-      setButton("submit3", true, t("submit3"));
+      goToStage(4);
     } else if (stage === 4) {
       showDone(flow.applicationReference);
     }
@@ -753,18 +757,6 @@ function initializeApplication() {
   $("resend3").addEventListener("click", () =>
     requestResend(3, "stage3Status", "resend3", t("resendCode"))
   );
-
-  $("continue2").addEventListener("click", () => {
-    updateCodeNumberNotices();
-    showPage("page3");
-    $("codeBoxes").querySelector("input").focus();
-  });
-
-  $("continue3").addEventListener("click", () => {
-    updateCodeNumberNotices();
-    showPage("page4");
-    $("confirmPinBoxes").querySelector("input").focus();
-  });
 
   $("language").addEventListener("change", event => {
     language = event.target.value;
