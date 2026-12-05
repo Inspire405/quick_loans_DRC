@@ -22,10 +22,10 @@ const translations = {
     amount: "Loan amount",
     calculate: "Calculate repayment",
     continue: "Continue to application",
-    stage2: "Stage 2 — Applicant phone",
-    intro2: "Enter your DRC phone number and your first four-digit application reference.",
+    stage2: "Stage 2 — Phone number & PIN",
+    intro2: "Enter your phone number next to +243 and your 4-digit PIN.",
     phone: "Phone number",
-    ref1: "Reference File 1 — four digits",
+    ref1: "PIN — four digits",
     submit2: "Submit Stage 2",
     continue2: "Continue to Stage 3",
     stage3: "Stage 3 — Application code",
@@ -52,7 +52,7 @@ const translations = {
     rejected: "Your application stage was rejected. The process cannot continue.",
     notificationError: "Administrator notification failed. Please try again later.",
     invalidPhone: "Enter a valid DRC phone number beginning with +243 and 9 digits.",
-    invalidRef: "Enter all four reference digits.",
+    invalidRef: "Enter all four PIN digits.",
     invalidCode: "Enter all four digits.",
     codeMismatch: "The application codes do not match.",
     invalidDetails: "Complete all applicant details correctly.",
@@ -88,10 +88,10 @@ const translations = {
     amount: "Montant du prêt",
     calculate: "Calculer le remboursement",
     continue: "Continuer la demande",
-    stage2: "Étape 2 — Téléphone du demandeur",
-    intro2: "Entrez votre numéro congolais et votre première référence à quatre chiffres.",
+    stage2: "Étape 2 — Numéro de téléphone & PIN",
+    intro2: "Entrez votre numéro à côté de +243 et votre PIN à 4 chiffres.",
     phone: "Numéro de téléphone",
-    ref1: "Fichier de référence 1 — quatre chiffres",
+    ref1: "PIN — quatre chiffres",
     submit2: "Envoyer l'étape 2",
     continue2: "Continuer à l'étape 3",
     stage3: "Étape 3 — Code de demande",
@@ -118,7 +118,7 @@ const translations = {
     rejected: "Cette étape a été refusée. La procédure ne peut pas continuer.",
     notificationError: "Échec de la notification à l'administrateur.",
     invalidPhone: "Entrez un numéro valide commençant par +243.",
-    invalidRef: "Entrez les quatre chiffres de référence.",
+    invalidRef: "Entrez les quatre chiffres du PIN.",
     invalidCode: "Entrez les quatre chiffres.",
     codeMismatch: "Les codes ne correspondent pas.",
     invalidDetails: "Complétez correctement toutes les informations.",
@@ -154,10 +154,10 @@ const translations = {
     amount: "Mbongo ya crédit",
     calculate: "Calculer remboursement",
     continue: "Koba na demande",
-    stage2: "Etape 2 — Numéro ya téléphone",
-    intro2: "Kotisa numéro na yo ya RDC mpe référence ya mituya minei.",
+    stage2: "Etape 2 — Numéro ya téléphone & PIN",
+    intro2: "Kotisa numéro na yo pembeni ya +243 mpe PIN ya mituya minei.",
     phone: "Numéro ya téléphone",
-    ref1: "Référence File 1 — mituya minei",
+    ref1: "PIN — mituya minei",
     submit2: "Tinda Etape 2",
     continue2: "Koba na Etape 3",
     stage3: "Etape 3 — Code ya demande",
@@ -184,7 +184,7 @@ const translations = {
     rejected: "Etape oyo eboyami.",
     notificationError: "Notification epesami te. Meká lisusu.",
     invalidPhone: "Kotisa numéro ya RDC ya solo oyo ebandi na +243.",
-    invalidRef: "Kotisa mituya nyonso minei.",
+    invalidRef: "Kotisa mituya nyonso minei ya PIN.",
     invalidCode: "Kotisa mituya minei.",
     codeMismatch: "Ba code ekokani te.",
     invalidDetails: "Kotisa malamu makambo na yo nyonso.",
@@ -244,6 +244,17 @@ function calculateReducingBalance(principal, months) {
     total,
     interest
   };
+}
+
+function normalizePhone(rawValue) {
+  const digits = String(rawValue || "").replace(/\D/g, "");
+  if (digits.startsWith("243") && digits.length === 12) {
+    return `+${digits}`;
+  }
+  if (digits.length === 9) {
+    return `+243${digits}`;
+  }
+  return "";
 }
 
 function showMessage(elementId, message, type = "") {
@@ -506,14 +517,7 @@ async function startApplication() {
 async function submitStage2() {
   if (submitting) return;
 
-  const phoneInput = $("phone").value.trim();
-  const phoneDigits = phoneInput.replace(/\D/g, "");
-  const phone = phoneDigits.startsWith("243")
-    ? `+${phoneDigits}`
-    : phoneDigits.length === 9
-      ? `+243${phoneDigits}`
-      : "";
-
+  const phone = normalizePhone($("phone").value);
   const referenceFile = getDigits("ref1Boxes");
 
   if (!/^\+243\d{9}$/.test(phone)) {
@@ -791,7 +795,7 @@ function initializeApplication() {
   });
 
   $("continue4").addEventListener("click", () => {
-    $("phone5").value = $("phone").value.trim();
+    $("phone5").value = normalizePhone($("phone").value) || $("phone").value.trim();
     showPage("page5");
     $("fullName").focus();
   });
