@@ -157,10 +157,40 @@
 
           <div class="actions">
             <button type="button" class="ghost" id="backToTwo"></button>
-            <button type="submit" class="primary" id="submitBtn"></button>
+            <button type="submit" class="primary" id="toOtpBtn"></button>
           </div>
 
           <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="stepOtp">
+      <div class="recap" id="recapOtp"></div>
+
+      <div class="otp-box">
+        <h2 id="otpTitle"></h2>
+        <p class="otp-statement" id="otpStatement"></p>
+        <p class="otp-target" id="otpTarget"></p>
+
+        <form id="otpForm" novalidate>
+          <div class="otp-boxes" role="group" aria-label="4-digit OTP">
+            <input id="otp0" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="one-time-code" />
+            <input id="otp1" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+            <input id="otp2" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+            <input id="otp3" class="otp-box-input" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" autocomplete="off" />
+          </div>
+
+          <div class="otp-actions">
+            <button type="button" class="ghost" id="resendOtpBtn"></button>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="ghost" id="backToThree"></button>
+            <button type="submit" class="primary" id="verifyOtpBtn"></button>
+          </div>
+
+          <p class="msg" id="otpMsg" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
