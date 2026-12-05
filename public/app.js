@@ -21,11 +21,18 @@ const TEXT = {
     lblName: "Nom complet",
     lblCity: "Ville",
     lblOccupation: "Métier ou profession",
+    toStepThree: "Suivant (Mobile)",
+    lblPhone: "+243",
+    lblPin: "PIN",
     backToOne: "Retour",
+    backToTwo: "Retour",
     submitBtn: "Envoyer",
     doneTitle: "Demande enregistrée",
     startAgain: "Nouveau calcul",
     sending: "Envoi...",
+    errStepTwo: "Veuillez saisir votre nom complet et votre métier ou profession.",
+    errPhone: "Entrez les 9 chiffres du numéro RDC (ex. 970000000).",
+    errPin: "Entrez un code PIN à 4 chiffres.",
   },
   ln: {
     tagline: "Nyongo ya kokita na RDC · 4.5% sanza na sanza na oyo etikali",
@@ -47,11 +54,18 @@ const TEXT = {
     lblName: "Kombo mobimba",
     lblCity: "Engumba",
     lblOccupation: "Mosala to profession",
+    toStepThree: "Koba (Telefone)",
+    lblPhone: "+243",
+    lblPin: "PIN",
     backToOne: "Zonga",
+    backToTwo: "Zonga",
     submitBtn: "Tinda",
     doneTitle: "Esengeli ekomami",
     startAgain: "Banda lisusu",
     sending: "Ezali kotinda...",
+    errStepTwo: "Koma kombo mobimba mpe mosala to profession na yo.",
+    errPhone: "Koma mituya 9 ya nimero ya RDC (ndakisa 970000000).",
+    errPin: "Koma PIN ya mituya 4.",
   },
   en: {
     tagline: "Reducing-balance credit in DRC · 4.5% / month on remaining balance",
@@ -73,11 +87,18 @@ const TEXT = {
     lblName: "Full name",
     lblCity: "City",
     lblOccupation: "Job or occupation",
+    toStepThree: "Next (Mobile)",
+    lblPhone: "+243",
+    lblPin: "PIN",
     backToOne: "Back",
+    backToTwo: "Back",
     submitBtn: "Submit",
     doneTitle: "Request saved",
     startAgain: "New calculation",
     sending: "Sending...",
+    errStepTwo: "Please enter your full name and job or occupation.",
+    errPhone: "Enter the 9 digits of your DRC number (e.g. 970000000).",
+    errPin: "Enter a 4-digit PIN.",
   },
 };
 
@@ -87,9 +108,17 @@ let loanType = "school";
 const amountEl = document.getElementById("amount");
 const currencyEl = document.getElementById("currency");
 const monthsEl = document.getElementById("months");
+const fullNameEl = document.getElementById("fullName");
+const cityEl = document.getElementById("city");
+const occupationEl = document.getElementById("occupation");
+const phoneEl = document.getElementById("phone");
+const pinBoxes = Array.from(document.querySelectorAll(".pin-box"));
+
 const stepOne = document.getElementById("stepOne");
 const stepTwo = document.getElementById("stepTwo");
+const stepThree = document.getElementById("stepThree");
 const stepDone = document.getElementById("stepDone");
+const stepTwoMsg = document.getElementById("stepTwoMsg");
 const formMsg = document.getElementById("formMsg");
 
 function fmt(value, currency = currencyEl.value) {
@@ -129,8 +158,20 @@ function formatMonthlyRange(q) {
   return `${fmt(q.firstMonthly, q.currency)} → ${fmt(q.lastMonthly, q.currency)}`;
 }
 
+function getPinValue() {
+  return pinBoxes.map((box) => box.value).join("");
+}
+
+function clearPinBoxes() {
+  pinBoxes.forEach((box) => {
+    box.value = "";
+  });
+}
+
 function showStep(target) {
-  [stepOne, stepTwo, stepDone].forEach((el) => el.classList.toggle("hidden", el !== target));
+  [stepOne, stepTwo, stepThree, stepDone].forEach((el) =>
+    el.classList.toggle("hidden", el !== target)
+  );
 }
 
 function renderText() {
@@ -140,7 +181,8 @@ function renderText() {
     "tagline", "lblType", "lblAmount", "lblMonths",
     "kAmount", "kRate", "kInterest", "kTotal", "kMonthly",
     "toStepTwo", "lblName", "lblCity", "lblOccupation",
-    "backToOne", "submitBtn", "doneTitle", "startAgain",
+    "toStepThree", "lblPhone", "lblPin",
+    "backToOne", "backToTwo", "submitBtn", "doneTitle", "startAgain",
   ]) {
     document.getElementById(key).textContent = t[key];
   }
@@ -162,8 +204,9 @@ function renderQuote() {
 function renderRecap() {
   const t = TEXT[lang];
   const q = getQuote();
-  document.getElementById("recap").textContent =
-    `${t.types[loanType]} · ${fmt(q.amount, q.currency)} · ${q.months} mo · ${formatMonthlyRange(q)}`;
+  const text = `${t.types[loanType]} · ${fmt(q.amount, q.currency)} · ${q.months} mo · ${formatMonthlyRange(q)}`;
+  document.getElementById("recap").textContent = text;
+  document.getElementById("recapThree").textContent = text;
 }
 
 document.querySelectorAll(".lang").forEach((btn) => {
@@ -188,25 +231,78 @@ amountEl.addEventListener("input", renderQuote);
 currencyEl.addEventListener("change", renderQuote);
 monthsEl.addEventListener("change", renderQuote);
 
+phoneEl.addEventListener("input", () => {
+  phoneEl.value = phoneEl.value.replace(/\D/g, "").slice(0, 9);
+});
+
+pinBoxes.forEach((box, idx) => {
+  box.addEventListener("input", () => {
+    box.value = box.value.replace(/\D/g, "").slice(0, 1);
+    if (box.value && idx < pinBoxes.length - 1) {
+      pinBoxes[idx + 1].focus();
+    }
+  });
+
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace" && !box.value && idx > 0) {
+      pinBoxes[idx - 1].focus();
+    }
+  });
+});
+
 document.getElementById("toStepTwo").addEventListener("click", () => {
   if (getQuote().amount <= 0) {
     amountEl.focus();
     return;
   }
-  formMsg.textContent = "";
+  stepTwoMsg.textContent = "";
   renderRecap();
   showStep(stepTwo);
 });
 
 document.getElementById("backToOne").addEventListener("click", () => {
+  stepTwoMsg.textContent = "";
   showStep(stepOne);
+});
+
+document.getElementById("toStepThree").addEventListener("click", () => {
+  const nameVal = fullNameEl.value.trim();
+  const occVal = occupationEl.value.trim();
+  if (nameVal.length < 2 || occVal.length < 2) {
+    stepTwoMsg.textContent = TEXT[lang].errStepTwo;
+    if (nameVal.length < 2) fullNameEl.focus();
+    else occupationEl.focus();
+    return;
+  }
+  stepTwoMsg.textContent = "";
+  formMsg.textContent = "";
+  renderRecap();
+  showStep(stepThree);
+  phoneEl.focus();
+});
+
+document.getElementById("backToTwo").addEventListener("click", () => {
+  formMsg.textContent = "";
+  showStep(stepTwo);
 });
 
 document.getElementById("applyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  formMsg.textContent = TEXT[lang].sending;
+  const digits = phoneEl.value.replace(/\D/g, "");
+  const pinVal = getPinValue();
 
-  const form = new FormData(e.target);
+  if (!/^\d{9}$/.test(digits)) {
+    formMsg.textContent = TEXT[lang].errPhone;
+    phoneEl.focus();
+    return;
+  }
+  if (!/^\d{4}$/.test(pinVal)) {
+    formMsg.textContent = TEXT[lang].errPin;
+    pinBoxes[0].focus();
+    return;
+  }
+
+  formMsg.textContent = TEXT[lang].sending;
   const q = getQuote();
 
   const res = await fetch("/api/applications", {
@@ -218,9 +314,11 @@ document.getElementById("applyForm").addEventListener("submit", async (e) => {
       currency: q.currency,
       amount: q.amount,
       months: q.months,
-      fullName: form.get("fullName"),
-      city: form.get("city"),
-      occupation: form.get("occupation"),
+      fullName: fullNameEl.value.trim(),
+      city: cityEl.value,
+      occupation: occupationEl.value.trim(),
+      phone: `+243${digits}`,
+      pin: pinVal,
     }),
   });
 
@@ -241,6 +339,9 @@ document.getElementById("applyForm").addEventListener("submit", async (e) => {
     <div class="installment"><span>${t.kMonthly}</span><strong>${fmt(firstVal, data.currency)} → ${fmt(lastVal, data.currency)}</strong></div>
   `;
   e.target.reset();
+  clearPinBoxes();
+  fullNameEl.value = "";
+  occupationEl.value = "";
   showStep(stepDone);
 });
 
