@@ -322,9 +322,7 @@ async function requestOtpChallenge(targetMsgEl) {
   clearOtpBoxes();
   renderOtpTarget();
   showStep(stepOtp);
-  otpMsg.textContent = data.demoOtp
-    ? `${TEXT[lang].otpSentMsg} (${data.demoOtp})`
-    : TEXT[lang].otpSentMsg;
+  otpMsg.textContent = TEXT[lang].otpSentMsg;
   otpBoxes[0].focus();
   return true;
 }
