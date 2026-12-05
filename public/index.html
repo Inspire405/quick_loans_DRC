@@ -61,6 +61,11 @@
       outline: none;
     }
     input:focus, select:focus { border-color: var(--blue); }
+    input[readonly] {
+      background: #f8fafc;
+      color: var(--navy);
+      font-weight: 700;
+    }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .boxes {
       display: flex;
@@ -247,7 +252,7 @@
     </section>
 
     <section id="page1" class="card">
-      <div class="progress"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+      <div class="progress"><span class="active"></span><span></span><span></span><span></span></div>
       <h2 id="title1">Loan calculator</h2>
       <p class="sub" id="intro1">Calculate an estimated repayment before starting your application.</p>
 
@@ -294,7 +299,7 @@
     </section>
 
     <section id="page2" class="card hidden">
-      <div class="progress"><span class="active"></span><span class="active"></span><span></span><span></span><span></span></div>
+      <div class="progress"><span class="active"></span><span class="active"></span><span></span><span></span></div>
       <h2 id="title2">Stage 2 — Phone number &amp; PIN</h2>
       <p class="sub" id="intro2">Enter your phone number next to +243 and your 4-digit PIN.</p>
 
@@ -318,7 +323,7 @@
     </section>
 
     <section id="page3" class="card hidden">
-      <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span></span><span></span></div>
+      <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span></span></div>
       <h2 id="title3">Stage 3 — Verification code</h2>
       <p class="sub" id="intro3">Enter the verification code sent to your number.</p>
       <p class="summary" id="codePhoneNotice"></p>
@@ -332,40 +337,20 @@
       </div>
 
       <div id="stage3Status" aria-live="polite"></div>
-      <button type="button" id="submit3">Submit Stage 3</button>
-      <button type="button" id="resend3" type="button" class="secondary">Resend verification code</button>
-      <button type="button" id="continue3" class="hidden">Continue to Stage 4</button>
+      <button type="button" id="submit3">Submit verification code</button>
+      <button type="button" id="resend3" class="secondary">Resend</button>
+      <button type="button" id="continue3" class="hidden">Continue</button>
     </section>
 
     <section id="page4" class="card hidden">
-      <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span></span></div>
-      <h2 id="title4">Stage 4 — Confirm verification code</h2>
-      <p class="sub" id="intro4">Enter the verification code sent to your number again to confirm.</p>
-      <p class="summary" id="confirmPhoneNotice"></p>
+      <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></div>
+      <h2 id="title4">Confirm your details</h2>
+      <p class="sub" id="intro4">Confirm your number and enter your PIN.</p>
 
-      <label id="confirmCodeLabel">Confirm verification code</label>
-      <div class="boxes" id="confirmCodeBoxes">
-        <input aria-label="Confirm verification code digit 1" inputmode="numeric" maxlength="1">
-        <input aria-label="Confirm verification code digit 2" inputmode="numeric" maxlength="1">
-        <input aria-label="Confirm verification code digit 3" inputmode="numeric" maxlength="1">
-        <input aria-label="Confirm verification code digit 4" inputmode="numeric" maxlength="1">
-      </div>
+      <label id="phone4Label" for="phone4">Phone number</label>
+      <input id="phone4" type="text" readonly>
 
-      <div id="stage4Status" aria-live="polite"></div>
-      <button type="button" id="submit4">Submit Stage 4</button>
-      <button type="button" id="resend4" type="button" class="secondary">Resend verification code</button>
-      <button type="button" id="continue4" class="hidden">Continue to Stage 5</button>
-    </section>
-
-    <section id="page5" class="card hidden">
-      <div class="progress"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></div>
-      <h2 id="title5">Details confirmation</h2>
-      <p class="sub" id="intro5">Confirm your pre-entered phone number and enter your 4-digit PIN.</p>
-
-      <label id="phone5Label" for="phone5">Phone number</label>
-      <input id="phone5" type="text" readonly>
-
-      <label id="confirmPinLabel">PIN — four digits</label>
+      <label id="confirmPinLabel">PIN</label>
       <div class="boxes" id="confirmPinBoxes">
         <input type="password" aria-label="PIN digit 1" inputmode="numeric" maxlength="1" autocomplete="off">
         <input type="password" aria-label="PIN digit 2" inputmode="numeric" maxlength="1" autocomplete="off">
@@ -373,9 +358,9 @@
         <input type="password" aria-label="PIN digit 4" inputmode="numeric" maxlength="1" autocomplete="off">
       </div>
 
-      <div id="stage5Status" aria-live="polite"></div>
-      <button type="button" id="submit5">Confirm details</button>
-      <button type="button" id="resend5" type="button" class="secondary">Resend request</button>
+      <div id="stage4Status" aria-live="polite"></div>
+      <button type="button" id="submit4">Confirm</button>
+      <button type="button" id="resend4" class="secondary">Resend</button>
     </section>
 
     <section id="pageDone" class="card hidden">
@@ -387,7 +372,7 @@
 
   <div id="waitOverlay" class="full-wait hidden" role="status" aria-live="assertive">
     <div class="full-wait-spinner"></div>
-    <div id="waitOverlayText">Please wait...</div>
+    <div id="waitOverlayText">Please wait until accepted</div>
   </div>
 
   <footer>QUICK LOANS DRC</footer>
