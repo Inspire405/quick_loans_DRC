@@ -7,6 +7,8 @@
   --accent: #c81e2b;
   --accent-deep: #9c141f;
   --tint: #fdf2f3;
+  --airtel-red: #e40000;
+  --airtel-dark: #b30000;
 }
 
 * { box-sizing: border-box; }
@@ -135,6 +137,119 @@ input, select {
   margin-bottom: 18px;
 }
 
+.airtel-card {
+  background: linear-gradient(165deg, #f31822 0%, var(--airtel-red) 55%, var(--airtel-dark) 100%);
+  border-radius: 16px;
+  padding: 18px;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(179, 0, 0, 0.22);
+}
+
+.airtel-banner {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  margin-bottom: 18px;
+}
+
+.airtel-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.airtel-label {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.airtel-phone-box {
+  display: flex;
+  align-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.airtel-prefix {
+  padding: 10px 0 10px 12px;
+  font-weight: 700;
+  color: #fff;
+  user-select: none;
+}
+
+.airtel-phone-box input {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  outline: none;
+}
+
+.airtel-phone-box input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.pin-boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 64px));
+  gap: 10px;
+}
+
+.pin-box {
+  height: 52px;
+  padding: 0;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  outline: none;
+}
+
+.pin-box:focus {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #fff;
+}
+
+.airtel-card button.ghost {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  border-color: #fff;
+}
+
+.airtel-card button.primary {
+  background: #171614;
+  color: #fff;
+}
+
+.airtel-card button.primary:hover {
+  background: #2b2926;
+}
+
+.airtel-card .msg {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.airtel-card .msg:empty {
+  display: none;
+}
+
 .actions {
   display: grid;
   gap: 10px;
@@ -167,3 +282,10 @@ button.ghost {
 .msg { margin: 12px 0 0; min-height: 1.3em; color: var(--accent-deep); font-weight: 600; }
 .ref { font-size: 1.25rem; font-weight: 800; color: var(--accent-deep); margin: 4px 0 0; }
 h2 { margin: 0; font-size: 1.25rem; }
+
+@media (max-width: 520px) {
+  .airtel-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
