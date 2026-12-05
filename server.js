@@ -123,7 +123,6 @@ app.post("/api/otp/send", (req, res) => {
     otpId,
     phone: parsed.data.phone,
     expiresInSeconds: 300,
-    demoOtp: code,
   });
 });
 
