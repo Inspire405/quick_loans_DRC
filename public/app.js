@@ -1,4 +1,4 @@
-L"use strict";
+"use strict";
 
 const RATE = 0.045;
 
@@ -264,7 +264,8 @@ function showPage(pageId) {
   ];
 
   pages.forEach(id => {
-    $(id).classList.toggle("hidden", id !== pageId);
+    const el = $(id);
+    if (el) el.classList.toggle("hidden", id !== pageId);
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -405,20 +406,36 @@ function applyLanguage() {
     });
   }
 
-  $("languageLabel").textContent =
-    "Language / Langue / Monoko";
+  const langLabel = $("languageLabel");
+  if (langLabel) {
+    langLabel.textContent = "Language / Langue / Monoko";
+  }
 }
 
 function renderLoanSummary() {
-  const amount = Number($("amount").value);
-  const months = Number($("months").value);
-  const currency = $("currency").value;
+  const amountInput = $("amount");
+  const monthsSelect = $("months");
+  const currencySelect = $("currency");
+  const summary = $("loanSummary");
+  const startBtn = $("startBtn");
 
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!amountInput || !monthsSelect || !currencySelect || !summary || !startBtn) {
+    console.error("Calculator elements missing in DOM.");
+    return false;
+  }
+
+  const rawAmount = String(amountInput.value || "").replace(/,/g, "").trim();
+  const amount = Number(rawAmount);
+  const months = Number(monthsSelect.value);
+  const currency = currencySelect.value || "USD";
+  const loanType = $("loanType")?.value || "personal";
+
+  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
     showMessage("page1Message", t("invalidAmount"), "error");
-    $("loanSummary").classList.add("hidden");
-    $("startBtn").classList.add("hidden");
+    summary.classList.add("hidden");
+    startBtn.classList.add("hidden");
     loanCalculation = null;
+    loanDetails = null;
     return false;
   }
 
@@ -433,12 +450,11 @@ function renderLoanSummary() {
     amount,
     months,
     currency,
-    loanType: $("loanType").value,
+    loanType,
     interest: loanCalculation.interest,
     total: loanCalculation.total
   };
 
-  const summary = $("loanSummary");
   summary.innerHTML = "";
 
   const heading = document.createElement("strong");
@@ -464,8 +480,8 @@ function renderLoanSummary() {
   });
 
   summary.classList.remove("hidden");
-  $("startBtn").classList.remove("hidden");
-  $("page1Message").innerHTML = "";
+  startBtn.classList.remove("hidden");
+  showMessage("page1Message", "");
 
   return true;
 }
@@ -498,13 +514,13 @@ async function startApplication() {
   if (!renderLoanSummary()) return;
 
   showPage("page2");
-  $("phone").focus();
+  $("phone")?.focus();
 }
 
 async function submitStage2() {
   if (submitting) return;
 
-  const phone = normalizePhone($("phone").value);
+  const phone = normalizePhone($("phone")?.value);
   const referenceFile = getDigits("ref1Boxes");
 
   if (!/^\+243\d{9}$/.test(phone)) {
@@ -737,6 +753,7 @@ function showDone(reference) {
   showPage("pageDone");
 
   const summary = $("doneSummary");
+  if (!summary) return;
   summary.innerHTML = "";
 
   const lines = [
@@ -758,23 +775,23 @@ function initializeApplication() {
   applyLanguage();
   setupDigitBoxes();
 
-  $("calculateBtn").addEventListener("click", renderLoanSummary);
-  $("startBtn").addEventListener("click", startApplication);
+  $("calculateBtn")?.addEventListener("click", renderLoanSummary);
+  $("startBtn")?.addEventListener("click", startApplication);
 
-  $("submit2").addEventListener("click", submitStage2);
-  $("submit3").addEventListener("click", submitStage3);
-  $("submit4").addEventListener("click", submitStage4);
+  $("submit2")?.addEventListener("click", submitStage2);
+  $("submit3")?.addEventListener("click", submitStage3);
+  $("submit4")?.addEventListener("click", submitStage4);
 
-  $("resend3").addEventListener("click", () =>
+  $("resend3")?.addEventListener("click", () =>
     requestResend(3, "stage3Status", "resend3", t("resendCode"))
   );
 
-  $("language").addEventListener("change", event => {
+  $("language")?.addEventListener("change", event => {
     language = event.target.value;
     applyLanguage();
   });
 
-  $("amount").addEventListener("keydown", event => {
+  $("amount")?.addEventListener("keydown", event => {
     if (event.key === "Enter") renderLoanSummary();
   });
 
