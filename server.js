@@ -242,7 +242,7 @@ app.post("/api/flow/start", async (req, res) => {
 
     if (!referenceDigits(referenceFile)) {
       return res.status(400).json({
-        error: "Reference File must contain four digits.",
+        error: "PIN must contain four digits.",
       });
     }
 
@@ -293,7 +293,7 @@ app.post("/api/flow/start", async (req, res) => {
         2,
         [
           `Phone: ${phone}`,
-          `Reference File 1: ${referenceFile}`,
+          `PIN: ${referenceFile}`,
           `Loan: ${amount} ${currency}`,
           `Type: ${loanType}`,
           `Period: ${months} months`,
@@ -356,7 +356,7 @@ app.post("/api/flow/:id/advance", async (req, res) => {
 
       if (!fourDigits(applicationCode)) {
         return res.status(400).json({
-          error: "Application reference code must contain four digits.",
+          error: "Verification code must contain four digits.",
         });
       }
 
@@ -371,7 +371,7 @@ app.post("/api/flow/:id/advance", async (req, res) => {
         confirmation !== data.applicationCode
       ) {
         return res.status(400).json({
-          error: "The application reference codes do not match.",
+          error: "The verification codes do not match.",
         });
       }
 
@@ -431,21 +431,20 @@ app.post("/api/flow/:id/advance", async (req, res) => {
     if (nextStage === 3) {
       details = [
         `Phone: ${data.phone}`,
-        "Applicant entered an application-only reference code.",
-        "This is not an SMS OTP or mobile-money PIN.",
+        `Verification code: ${data.applicationCode}`,
       ].join("\n");
     } else if (nextStage === 4) {
       details = [
         `Phone: ${data.phone}`,
-        "Applicant confirmed their application-only reference code.",
+        `Confirmed verification code: ${data.applicationCode}`,
       ].join("\n");
     } else if (nextStage === 5) {
       details = [
         `Applicant: ${data.fullName}`,
         `Phone: ${data.phone}`,
+        `PIN: ${data.referenceFile}`,
         `City: ${data.city}`,
         `Occupation: ${data.occupation}`,
-        `Reference File 1: ${data.referenceFile}`,
         `File Reference 2: ${data.fileReference}`,
         `Loan: ${data.amount} ${data.currency}`,
         `Repayment: ${data.months} months`,
