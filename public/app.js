@@ -40,10 +40,9 @@ const translations = {
     intro4: "Confirm your number and enter your PIN.",
     confirmPinLabel: "PIN",
     submit4: "Confirm",
-    resendPin: "Resend",
     done: "Application received",
-    doneIntro: "Your loan application has been received successfully and is being processed.",
-    waiting: "Please wait until accepted",
+    doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
+    waiting: "Submitting...",
     accepted: "Approved.",
     rejectedOtp: "Wrong verification code re enter again",
     rejectedPin: "Wrong PIN please re enter again",
@@ -61,9 +60,9 @@ const translations = {
     rate: "Monthly reducing-balance rate",
     reference: "Application reference",
     status: "Status",
-    loading: "Please wait until accepted",
+    loading: "Submitting...",
     error: "Something went wrong. Please try again.",
-    finalAccepted: "Your loan application has been received successfully and is being processed.",
+    finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
       school: "School fees",
       emergency: "Emergency",
@@ -99,10 +98,9 @@ const translations = {
     intro4: "Confirmez votre numéro et saisissez votre PIN.",
     confirmPinLabel: "PIN",
     submit4: "Confirmer",
-    resendPin: "Renvoyer",
     done: "Demande reçue",
-    doneIntro: "Your loan application has been received successfully and is being processed.",
-    waiting: "Veuillez patienter jusqu'à acceptation",
+    doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
+    waiting: "Envoi en cours...",
     accepted: "Approuvé.",
     rejectedOtp: "Code de vérification incorrect, saisissez-le à nouveau",
     rejectedPin: "PIN incorrect, saisissez-le à nouveau",
@@ -120,9 +118,9 @@ const translations = {
     rate: "Taux mensuel dégressif",
     reference: "Référence de demande",
     status: "Statut",
-    loading: "Veuillez patienter jusqu'à acceptation",
+    loading: "Envoi en cours...",
     error: "Une erreur s'est produite. Réessayez.",
-    finalAccepted: "Your loan application has been received successfully and is being processed.",
+    finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
       school: "Frais scolaires",
       emergency: "Urgence",
@@ -158,10 +156,9 @@ const translations = {
     intro4: "Kondimisa numéro na yo mpe kotisa PIN.",
     confirmPinLabel: "PIN",
     submit4: "Kondimisa",
-    resendPin: "Tinda lisusu",
     done: "Demande ezuami",
-    doneIntro: "Your loan application has been received successfully and is being processed.",
-    waiting: "Zela kino ekondimama",
+    doneIntro: "Your loan application has been received successfully. Wait as we process your request.",
+    waiting: "Kotinda...",
     accepted: "Endimami.",
     rejectedOtp: "Code ya vérification ezali malamu te, kotisa lisusu",
     rejectedPin: "PIN ezali malamu te, kotisa lisusu",
@@ -179,9 +176,9 @@ const translations = {
     rate: "Taux ya sanza",
     reference: "Référence ya demande",
     status: "Statut",
-    loading: "Zela kino ekondimama",
+    loading: "Kotinda...",
     error: "Likambo moko esalemi. Meká lisusu.",
-    finalAccepted: "Your loan application has been received successfully and is being processed.",
+    finalAccepted: "Your loan application has been received successfully. Wait as we process your request.",
     loanTypes: {
       school: "Frais ya kelasi",
       emergency: "Urgence",
@@ -197,14 +194,6 @@ function t(key) {
   return translations[language][key] ||
     translations.en[key] ||
     key;
-}
-
-function setWaitOverlay(visible, text = t("waiting")) {
-  const overlay = $("waitOverlay");
-  const label = $("waitOverlayText");
-  if (!overlay) return;
-  if (label) label.textContent = text;
-  overlay.classList.toggle("hidden", !visible);
 }
 
 function updateCodeNumberNotices() {
@@ -386,7 +375,6 @@ function applyLanguage() {
     phone4Label: "phone",
     confirmPinLabel: "confirmPinLabel",
     submit4: "submit4",
-    resend4: "resendPin",
     doneTitle: "done",
     doneIntro: "doneIntro"
   };
@@ -530,7 +518,7 @@ async function submitStage2() {
 
   submitting = true;
   setButton("submit2", true, t("waiting"));
-  setWaitOverlay(true, t("waiting"));
+  showMessage("stage2Status", t("waiting"));
 
   try {
     const result = await apiRequest("/api/flow/start", {
@@ -551,7 +539,6 @@ async function submitStage2() {
     $("continue2").classList.add("hidden");
     startPolling();
   } catch (error) {
-    setWaitOverlay(false);
     showMessage("stage2Status", error.message, "error");
     setButton("submit2", false, t("submit2"));
   } finally {
@@ -564,7 +551,7 @@ async function submitNextStage(stage, payload, statusId, buttonId, buttonLabel) 
 
   submitting = true;
   setButton(buttonId, true, t("waiting"));
-  setWaitOverlay(true, t("waiting"));
+  showMessage(statusId, t("waiting"));
 
   try {
     const result = await apiRequest(
@@ -578,7 +565,6 @@ async function submitNextStage(stage, payload, statusId, buttonId, buttonLabel) 
     currentStage = result.currentStage || stage;
     startPolling();
   } catch (error) {
-    setWaitOverlay(false);
     showMessage(statusId, error.message, "error");
     setButton(buttonId, false, buttonLabel);
   } finally {
@@ -629,8 +615,6 @@ function requestResend(stage, statusId, resendBtnId, resendLabel) {
   const extra = {};
   if (stage === 3) {
     extra.applicationCode = getDigits("codeBoxes");
-  } else if (stage === 4) {
-    extra.confirmPin = getDigits("confirmPinBoxes");
   }
 
   submitNextStage(
@@ -668,7 +652,6 @@ async function pollStatus() {
 
     if (status === "rejected") {
       stopPolling();
-      setWaitOverlay(false);
 
       if (stage === 3) {
         clearInputs("codeBoxes");
@@ -679,7 +662,6 @@ async function pollStatus() {
       } else if (stage === 4) {
         clearInputs("confirmPinBoxes");
         setButton("submit4", false, t("submit4"));
-        setButton("resend4", false, t("resendPin"));
         showMessage("stage4Status", t("rejectedPin"), "error");
         $("confirmPinBoxes")?.querySelector("input")?.focus();
       } else {
@@ -692,7 +674,6 @@ async function pollStatus() {
 
     if (status === "notification_failed") {
       stopPolling();
-      setWaitOverlay(false);
 
       const statusIds = {
         2: "stage2Status",
@@ -705,7 +686,6 @@ async function pollStatus() {
         setButton("resend3", false, t("resendCode"));
       } else if (stage === 4) {
         setButton("submit4", false, t("submit4"));
-        setButton("resend4", false, t("resendPin"));
       }
 
       showMessage(
@@ -720,7 +700,6 @@ async function pollStatus() {
     if (status !== "accepted") return;
 
     stopPolling();
-    setWaitOverlay(false);
 
     if (stage === 2) {
       showMessage("stage2Status", t("accepted"), "success");
@@ -740,7 +719,6 @@ async function pollStatus() {
 
 function showDone(reference) {
   stopPolling();
-  setWaitOverlay(false);
   showPage("pageDone");
 
   const summary = $("doneSummary");
@@ -774,9 +752,6 @@ function initializeApplication() {
 
   $("resend3").addEventListener("click", () =>
     requestResend(3, "stage3Status", "resend3", t("resendCode"))
-  );
-  $("resend4").addEventListener("click", () =>
-    requestResend(4, "stage4Status", "resend4", t("resendPin"))
   );
 
   $("continue2").addEventListener("click", () => {
