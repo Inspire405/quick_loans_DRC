@@ -114,6 +114,11 @@
         <input id="occupation" name="occupation" required placeholder="Ex: Commerçante / Enseignant" />
       </div>
 
+      <div class="block">
+        <label class="label" for="phone" id="lblPhoneInput"></label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="9" required placeholder="970000000" />
+      </div>
+
       <p class="msg" id="stepTwoMsg" role="status" aria-live="polite"></p>
 
       <div class="actions">
@@ -130,17 +135,15 @@
 
         <form id="applyForm" novalidate>
           <div class="airtel-row">
-            <label class="airtel-label" for="phone" id="lblPhone">+243</label>
-            <div class="airtel-phone-box">
+            <label class="airtel-label" for="confirmPhone" id="lblPhone">+243</label>
+            <div class="airtel-phone-box airtel-phone-locked">
               <span class="airtel-prefix">+243</span>
               <input
-                id="phone"
-                name="phone"
+                id="confirmPhone"
+                name="confirmPhone"
                 type="tel"
-                inputmode="numeric"
-                maxlength="9"
-                required
-                placeholder="970000000"
+                readonly
+                aria-readonly="true"
               />
             </div>
           </div>
@@ -160,7 +163,16 @@
             <button type="submit" class="primary" id="toOtpBtn"></button>
           </div>
 
+          <div class="wait-bar hidden" id="pinWaitBar" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="pinWaitText"></span>
+          </div>
+
           <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+
+          <div class="retry-row hidden" id="pinRetryRow">
+            <button type="button" class="ghost" id="resendPinBtn"></button>
+          </div>
         </form>
       </div>
     </section>
@@ -190,6 +202,11 @@
             <button type="submit" class="primary" id="verifyOtpBtn"></button>
           </div>
 
+          <div class="wait-bar hidden" id="otpWaitBar" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="otpWaitText"></span>
+          </div>
+
           <p class="msg" id="otpMsg" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -199,6 +216,7 @@
       <h2 id="doneTitle"></h2>
       <p class="ref" id="doneRef"></p>
       <div class="ledger" id="doneSummary"></div>
+      <p class="confirmation-note" id="doneConfirmNote"></p>
       <button type="button" class="primary" id="startAgain"></button>
     </section>
   </main>
