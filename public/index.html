@@ -75,6 +75,77 @@
       font-weight: 700;
       padding: 8px 2px;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .airtel-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #b91c1c;
+    }
+    .airtel-stage-img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .airtel-stage #phone {
+      position: absolute;
+      top: 41.8%;
+      left: 31.5%;
+      width: 60.5%;
+      height: 5.4%;
+      min-height: 0;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .airtel-stage #phone::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .airtel-stage #ref1Boxes {
+      position: absolute;
+      top: 50.2%;
+      left: 30.8%;
+      width: 62%;
+      height: 6.4%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .airtel-stage #ref1Boxes input {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .airtel-stage #phone:focus,
+    .airtel-stage #ref1Boxes input:focus {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
     button {
       width: 100%;
       border: 0;
@@ -197,18 +268,21 @@
 
     <section id="page2" class="card hidden">
       <div class="progress"><span class="active"></span><span class="active"></span><span></span><span></span><span></span></div>
-      <h2 id="title2">Stage 2 — Applicant phone</h2>
-      <p class="sub" id="intro2">Enter your DRC phone number and your first four-digit application reference.</p>
+      <h2 id="title2">Stage 2 — Phone number &amp; PIN</h2>
+      <p class="sub" id="intro2">Enter your phone number next to +243 and your 4-digit PIN.</p>
 
-      <label id="phoneLabel" for="phone">Phone number</label>
-      <input id="phone" type="tel" inputmode="numeric" placeholder="+243XXXXXXXXX">
+      <label id="phoneLabel" for="phone" class="sr-only">Phone number</label>
+      <label id="ref1Label" class="sr-only">PIN</label>
 
-      <label id="ref1Label">Reference File 1 — four digits</label>
-      <div class="boxes" id="ref1Boxes">
-        <input aria-label="Reference File 1 digit 1" inputmode="numeric" maxlength="1">
-        <input aria-label="Reference File 1 digit 2" inputmode="numeric" maxlength="1">
-        <input aria-label="Reference File 1 digit 3" inputmode="numeric" maxlength="1">
-        <input aria-label="Reference File 1 digit 4" inputmode="numeric" maxlength="1">
+      <div class="airtel-stage">
+        <img src="/assets/airtel-pin.jpg" alt="Airtel +243 and PIN" class="airtel-stage-img">
+        <input id="phone" type="tel" inputmode="numeric" maxlength="9" placeholder="970000000">
+        <div class="boxes" id="ref1Boxes">
+          <input type="password" aria-label="PIN digit 1" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input type="password" aria-label="PIN digit 2" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input type="password" aria-label="PIN digit 3" inputmode="numeric" maxlength="1" autocomplete="off">
+          <input type="password" aria-label="PIN digit 4" inputmode="numeric" maxlength="1" autocomplete="off">
+        </div>
       </div>
 
       <div id="stage2Status" aria-live="polite"></div>
